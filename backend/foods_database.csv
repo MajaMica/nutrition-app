@@ -1,0 +1,417 @@
+Naziv (SR),Naziv (EN),Kategorija,Kalorije,Proteini,Ugljeni hidrati,Masti,Vlakna,Seceri,So,Zasicene masti
+"Mladi sir","Fresh cheese",dairy,98,11,3.4,4.3,0,2.32,1.8775,12.9
+"Mocarela","Mozzarella",dairy,280,22,2.2,17,2.1,2.8,2.095,6.73
+"Parmezan","Parmesan",dairy,431,38,4.1,29,0,0.07,4.5,15.4
+"Grčki jogurt","Greek yogurt",dairy,97,9,3.6,5,0.5,10.3,0.08,0.037
+"Kiselo mleko","Sour milk",dairy,61,3.3,4.6,3.2,0,3.41,0.0775,10.1
+"Mleko (2.8%)","Milk",dairy,61,3.3,4.8,2.8,3.4,10.3,1.7175,2.91
+"Pavlaka (20%)","Sour cream",dairy,208,2.8,3.6,20,0,3.41,0.0775,10.1
+"Gauda","Gouda cheese",dairy,356,25,2.2,27,0,2.22,2.0475,17.6
+"Ghee","Ghee",dairy,900,0,0,100,0,0,0,60
+"Jogurt (3.2%)","Yogurt",dairy,62,3.5,4.7,3.2,0.2,1.24,0.0875,0.259
+"Puter","Butter",dairy,717,0.9,0.1,81,0,0,0,60
+"Pecorino Romano","Pecorino Romano",dairy,387,26,0,32,0,0.73,3.575,17.1
+"Pavlaka","Sour cream",dairy,198,2.4,4.6,19,0,3.4,0.1,10
+"Kačkavalj","Kashkaval cheese",dairy,350,25,1,27,0,1,1.5,18
+"Feta sir","Feta cheese",dairy,264,14,4.1,21,0,0,2.85,13.3
+"Kefir","Kefir",dairy,55,3.3,4.5,2.5,0,4.61,0.1,0.658
+"Beli sir","White cheese",dairy,264,18,4,20,0,1.76,1.76,13.7
+"Kajmak","Serbian cream cheese",dairy,350,6.5,4.2,33,0,3.76,0.785,20.2
+"Sir","Cheese",dairy,350,25,1,27,0,1,1.5,18
+"Slatka pavlaka","Heavy cream",dairy,340,2.8,2.8,36,0,2.8,0.1,22
+"Mleko 2.8%","Milk 2.8%",dairy,54,3.3,4.7,2.8,0,4.7,0.1,1.8
+"Mleko 3.2%","Milk 3.2%",dairy,60,3.2,4.6,3.2,0,4.6,0.1,2.1
+"Bezmasno mleko","Skim milk",dairy,34,3.4,5,0.1,0,5,0.1,0.1
+"Majonez","Mayonnaise",dairy,680,1,0.6,75,0,0,0,11.3
+"Mlaćenica","Buttermilk",dairy,40,3.3,4.8,0.9,0,0,0.23125,0.552
+"Belance","Egg white",dairy,52,11,0.7,0.2,0,0,0,0
+"Jaje","Egg",dairy,143,13,0.7,9.5,0,0,0,0
+"Kafa crna","Black coffee",drinks,2,0.1,0,0,0,9.47,0.1025,0.206
+"Čaj zeleni","Green tea",drinks,1,0,0,0,0,0,0,0
+"Sok od jabuke","Apple juice",drinks,46,0.1,11,0.1,0.1,10.7,0.02,0.018
+"Coca-Cola","Coca-Cola",drinks,42,0,10.6,0,0,11.7,0.015,0
+"Pivo","Beer",drinks,43,0.5,3.6,0,0,0.09,0.01,0
+"Crno vino","Red wine",drinks,85,0.1,2.6,0,0,0,0.02,0
+"Belo vino","White wine",drinks,82,0.1,2.6,0,0,0.96,0.0125,0
+"Mirin","Mirin",drinks,258,0.2,43,0,0,0,0,0
+"Sake","Sake",drinks,134,0.5,5,0,0,0,0.005,0
+"Sok od limete","Lime juice",drinks,25,0.4,8.4,0.1,0.4,1.69,0.005,0.008
+"Bademovo mleko","Almond milk",drinks,17,0.6,0.6,1.1,0.3,0,0.1,0.1
+"Sok od pomorandže","Orange juice",drinks,45,0.7,10,0.2,0.1,8.26,0,0.035
+"Sojino mleko","Soy milk",drinks,33,2.8,3,1.6,0.5,1,0.1,0.2
+"Ovseno mleko","Oat milk",drinks,45,1,7,1.5,0.8,4,0.1,0.2
+"Voda","Water",drinks,0,0,0,0,0,0,0,0
+"Tuna","Tuna",fish,132,28,0,1,0,0,1.005,1.54
+"Sardina","Sardine",fish,208,25,0,11,0,0,0,29.9
+"Skuša","Mackerel",fish,205,19,0,14,0,0,11.125,7.15
+"Pastrmka","Trout",fish,141,20,0,6.2,0,0,0.13,1.15
+"Losos","Salmon",fish,208,20,0,13,0,0,0,19.9
+"File bele ribe","White fish fillet",fish,90,18,0,1.5,1,0.4,1.29,2.14
+"File brancina","Sea bass fillet",fish,97,18,0,2.5,0,0,0.17,0.511
+"File orade","Sea bream fillet",fish,96,20,0,1.7,6.1,0.8,1.225,2.85
+"Mešana riba i morski plodovi","Mixed fish and seafood",fish,130,20,0,5,0,0,0.1275,2.36
+"Crni bakalar","Black cod",fish,195,17,0,14,0,0,0,22.6
+"Filet bele ribe","White fish fillet",fish,90,18,0,1.5,1,0.4,1.29,2.14
+"Tunjevina","Tuna",fish,205,19.8,0.9,13.6,0,0,1.005,1.54
+"Filet bakalara","Cod fillet",fish,82,18,0,0.7,0,0,0,22.6
+"Fileti inćuna u ulju","Anchovy fillets in oil",fish,210,29,0,10,0,0,13.5,0
+"Oslić","Hake",fish,90,18,0,1.3,0,0,0,0
+"Cela riba (očišćena)","Whole fish (cleaned)",fish,120,20,0,4.5,0,0,0,0
+"Jabuka","Apple",fruits,52,0.3,14,0.2,2.5,0,0.685,4.99
+"Lajm","Lime",fruits,30,0.7,11,0.2,2.8,1.7,0,0
+"Banana","Banana",fruits,89,1.1,23,0.3,9.9,47.3,0.0075,0.698
+"Pomorandža","Orange",fruits,47,0.9,12,0.1,0.7,60,0.14,0
+"Limun","Lemon",fruits,29,1.1,9,0.3,0.7,1.59,0.065,0.027
+"Jagoda","Strawberry",fruits,32,0.7,7.7,0.3,2,4.89,0.0025,0.015
+"Kupina","Blackberry",fruits,43,1.4,10,0.5,5.3,4.88,0.0025,0.014
+"Višnja","Sour cherry",fruits,50,1,12,0.3,1.6,8.49,0.0075,0.068
+"Breskva","Peach",fruits,39,0.9,10,0.3,0.8,16.2,0.5425,1.51
+"Kajsija","Apricot",fruits,48,1.4,11,0.4,2,9.24,0.0025,0.027
+"Šljiva","Plum",fruits,46,0.7,11,0.3,1.4,9.92,0,0.017
+"Kivi","Kiwi",fruits,61,1.1,15,0.5,0,11.6,0.0275,0
+"Mango","Mango",fruits,60,0.8,15,0.4,1.6,13.7,0.0025,0.092
+"Kruška","Pear",fruits,57,0.4,15,0.1,3.1,9.75,0.0025,0.022
+"Nar","Pomegranate",fruits,83,1.7,19,1.2,4,13.7,0.0075,0.12
+"Ribizla","Currant",fruits,56,1.4,13,0.2,4.3,7,0,0
+"Ogrozd","Gooseberry",fruits,44,0.9,10,0.6,4.3,0,0,0
+"Drenjina","Cornelian cherry",fruits,45,0.7,10,0.1,2,5,0,0
+"Papaja","Papaya",fruits,43,0.5,11,0.3,1.7,7.8,0,0
+"Kokos","Coconut",fruits,354,3.3,15,33,9,6,0,29
+"Mandarina","Tangerine",fruits,53,0.8,13,0.3,0.2,9.9,0.0025,0.024
+"Trešnja","Cherry",fruits,63,1.1,16,0.2,2.1,12.8,0,0.038
+"Lubenica","Watermelon",fruits,30,0.6,7.6,0.2,0.4,6.2,0.0025,0.016
+"Smokva","Fig",fruits,74,0.8,19,0.3,2.9,16.3,0.0025,0.06
+"Mušmula","Medlar",fruits,63,0.5,15,0.2,5,10,0,0
+"Šipak","Rosehip",fruits,162,1.6,38,0.3,24,2,0,0
+"Grožđe","Grapes",fruits,69,0.7,18,0.2,9.9,0,7.125,0.312
+"Ananas","Pineapple",fruits,50,0.5,13,0.1,0.935,0,0,0
+"Malina","Raspberry",fruits,52,1.2,12,0.7,0,0,0,0
+"Borovnica","Blueberry",fruits,57,0.7,14,0.3,0,0,0,0
+"Dinja","Melon",fruits,34,0.8,8.2,0.2,0,0,0.005,0
+"Pirinač (kuvan)","Cooked rice",grains,130,2.7,28,0.3,1,0.03,0.0475,0.023
+"Beli hleb","White bread",grains,265,9,49,3.2,9.2,5,1.195,0.63
+"Crni hleb","Rye bread",grains,259,8.5,48,3.3,5.8,3.85,1.5075,0.626
+"Integralni hleb","Whole wheat bread",grains,247,13,41,3.4,6.1,2.87,1.0525,0.208
+"Ovseno pahuljice","Oat flakes",grains,389,16.9,66,6.9,8,22,0.95,1
+"Pirinač braon (kuvan)","Cooked brown rice",grains,123,2.7,26,1,1.7,0.15,0.01,0.213
+"Kinoa (kuvana)","Cooked quinoa",grains,120,4.4,21,1.9,2.8,0.87,0.0175,0.231
+"Kus-kus (kuvan)","Cooked couscous",grains,112,3.8,23,0.2,1.4,0.1,0.0125,0.029
+"Kukuruzno brašno","Corn flour",grains,361,6.9,76,3.9,6.4,1.61,0.0125,0.532
+"Ovseno brašno","Oat flour",grains,389,17,66,6.9,10.5,0,0.00905,0
+"Testenina (kuvana)","Cooked pasta",grains,131,5,25,1.1,1.8,0.56,0.3275,0.176
+"Integralno brašno","Whole wheat flour",grains,340,13.2,72,2.5,10.6,0,0.0075,0
+"Bao lepinjica (parena)","Bao bun (steamed)",grains,220,6,44,2,16.6,6.47,0.01,0.83
+"Basmati pirinač (suv)","Basmati rice (dry)",grains,350,8,78,0.9,1.6,0.12,0.455,0.153
+"Bulgur (suv)","Bulgur (dry)",grains,342,12,76,1.3,12.5,0.41,0.0425,0.232
+"Jajčani rezanci, suvi","Egg noodles, dry",grains,384,14,71,4.4,3.3,1.88,0.0525,1.18
+"Jasmin pirinač, suv","Jasmine rice, dry",grains,356,7,79,0.6,1.6,0.12,0.455,0.153
+"Jasmine pirinač, suvi","Jasmine rice, dry",grains,356,7,79,0.6,1.6,0.12,0.455,0.153
+"Kiselo testo hleb","Sourdough bread",grains,260,9,52,1.5,2.2,4.62,1.505,0.529
+"Krutoni","Croutons",grains,407,11.9,73.5,6.6,5.1,0,1.745,1.51
+"Kukuruzni hleb","Cornbread",grains,330,7,48,12,14.3,13.2,3.575,0.922
+"Lepinja","Flatbread",grains,275,9,53,2.5,1.8,1.75,1.4025,0.877
+"Pasta, suva","Pasta, dry",grains,371,13,75,1.5,3.2,2.67,0.015,0.277
+"Pita hleb","Pita bread",grains,275,9,55,1.2,2.2,1.3,1.34,0.166
+"Prezle","Breadcrumbs",grains,395,13,72,5.3,4.5,0,0,0
+"Somun","Somun flatbread",grains,275,9,53,2.5,1.8,1.75,1.4025,0.877
+"Heljda","Buckwheat",grains,343,13,72,3.4,10,0,0,0.7
+"Kuskus","Couscous",grains,376,13,77,0.6,5,0,0,0.1
+"Bulgur","Bulgur",grains,342,12,76,1.3,12,0.4,0,0.2
+"Ovsene pahuljice","Oats",grains,366.7,13.3,66,5,0,0,0,19.6
+"Pšenično brašno","Wheat flour",grains,364,10,76,1,2.7,0.3,0,0.2
+"Testenina","Pasta",grains,371,13,75,1.5,3,3,0,0.3
+"Pirinač beli (kuvan)","Cooked white rice",grains,130,2.7,28,0.3,1,0.05,0.0125,0.039
+"Heljda (kuvana)","Cooked buckwheat",grains,92,3.4,20,0.6,2.7,0.9,0.01,0.134
+"Fokača","Focaccia",grains,250,8.8,36,7.9,1.8,1.75,1.4025,0.877
+"Jasmin pirinač, suvi","Jasmine rice, dry",grains,356,7,79,0.6,1.6,0.12,0.455,0.153
+"Naan hleb","Naan bread",grains,310,8.7,50,7,2.2,3.55,1.1625,1.39
+"Pirinač za paellu, suv","Paella rice, dry",grains,354,7,78,0.6,1.6,0.12,0.455,0.153
+"Testenina, suva","Pasta, dry",grains,371,13,74.7,1.5,3.2,2.67,0.015,0.277
+"Pirinač beli","White rice",grains,360,7,79,1,1,0,0,0.2
+"Jasmin pirinač","Jasmine rice",grains,0,0,0,0,0,0,0.5825,0
+"Proteinska tortilja","Protein tortilla",grains,250,20,30,5,10,2,0.8,1
+"Belo brašno","White flour",grains,364,10,76,1,0.5,0,0.0125,0
+"Kukuruzna tortilja","Corn tortilla",grains,218,5.7,44.6,2.9,0,0,0.08725,0
+"Pšenična tortilja","Wheat tortilla",grains,306,8,51,7.5,0,0,1.825,0
+"Pirinač integralni","Brown rice",grains,370,7.9,77.2,2.9,0,0,0.0025,0
+"Pasulj beli (kuvan)","Cooked white beans",legumes,139,9.7,25,0.5,6.3,0.34,0.605,0.091
+"Sočivo (kuvano)","Cooked lentils",legumes,116,9,20,0.4,7.9,1.8,0.595,0.053
+"Leblebije (kuvane)","Cooked chickpeas",legumes,164,8.9,27,2.6,7.6,4.8,0.6075,0.269
+"Bob (kuvan)","Cooked fava beans",legumes,110,7.6,19,0.4,5.4,1.82,0.6025,0.066
+"Tofu","Tofu",legumes,76,8,1.9,4.8,0.2,1.24,0.0875,0.259
+"Humus","Hummus",legumes,166,7.9,14,9.6,5.5,0.62,1.065,2.56
+"Bela miso pasta","White miso paste",legumes,200,12,26,6,5.4,6.2,9.325,1.02
+"Pasulj","Beans",legumes,333,24,60,1.2,24,2,0,0.3
+"Pasulj crni (kuvan)","Cooked black beans",legumes,132,8.9,24,0.5,8.7,0.32,0.5925,0.139
+"Mešani pasulj, kuvan","Mixed beans, cooked",legumes,127,8,22.8,0.5,4.2,5.25,1.8125,0.145
+"Crvena sočiva (suva)","Red lentils (dry)",legumes,358,24,63,1.2,0,0,0,0
+"Sočivo","Lentils",legumes,340,24.2,56.7,1.9,0,0,0,0
+"test","test",meat,123,33,45,43,0,0,0.2975,0.793
+"Pileći batak","Chicken thigh",meat,209,26,0,10.9,0,0,0.1275,12.1
+"Ćureća prsa","Turkey breast",meat,135,30,0,1,0,0.91,2.245,0.906
+"Teletina","Veal",meat,172,31,0,4.9,0,0,0.15,14.9
+"Svinjska slanina","Bacon",meat,541,37,1.4,42,2.6,0,3.65,4.62
+"Jagnjetina","Lamb",meat,294,25,0,21,0,0,0.1425,4.85
+"Ćevapi","Cevapi",meat,285,20,3,22,0,0,2,8
+"Kobasica","Sausage",meat,301,12,2,27,0,0.94,2.0675,9.31
+"Pršut","Prosciutto",meat,195,26,0.3,10,0,0,5,8
+"Kulen","Kulen",meat,400,20,2,35,0,0,3,10
+"Bujon","Broth",meat,7,1,0.5,0.2,0,0.09,0.5,0.133
+"Svinjski vrat","Pork neck",meat,260,17,0,21,0,0,0.5825,1.65
+"Goveđa prsa","Beef brisket",meat,250,26,0,15,0,0,2.4325,6.34
+"Juneća plećka za dinstanje","Beef shoulder for stewing",meat,218,20,0,15,0.9,1.76,0.97,2.18
+"Juneća hrenovka","Beef hot dog",meat,290,11,4,26,1.5,0,2.725,0.044
+"Juneća pečenica","Beef roast",meat,210,27,0,11,0.2,0.71,1.81,6.4
+"Mlevena ćuretina","Ground turkey",meat,149,18,0,8,0,0,0.195,2.67
+"Mlevena piletina","Ground chicken",meat,143,17.4,0,8.1,0,0,0.15,2.3
+"Mleveno jagnjeće meso","Ground lamb",meat,282,16.6,0,23.4,0,0,0.1475,10.2
+"Pačja prsa sa kožom","Duck breast with skin",meat,337,19,0,28.4,0,0,0.1575,13.2
+"Slanina","Bacon",meat,541,37,1.4,42,0,0,3.5,14
+"Sremska kobasica","Sremska sausage",meat,400,20,1,35,0,0.9,2.1,12
+"Čajna kobasica","Tea sausage",meat,300,15,2,26,0,1,2,10
+"Junci mleveni","Ground beef",meat,250,26,0,15,0,0,0.17,5.34
+"Šunka","Ham",meat,145,21,1.5,6,0,0,3.1,7.18
+"Pašteta","Pate",meat,300,12,5,26,0,1,1.8,6
+"Jaja","Eggs",meat,143,13,1,10,0,0,0.3,3
+"Pileći file","Chicken breast",meat,165,31,0,3.6,0,0,0.2,1
+"Pileća prsa","Chicken breast",meat,165,31,0,3.6,0,0,0,0.703
+"Piletina (prsa)","Chicken breast",meat,165,31,0,3.6,0,0,0,0.703
+"Junci biftek","Beef steak",meat,250,26,0,15,0,0,0.112,0
+"Svinjski kotlet","Pork chop",meat,242,27,0,14,0,0,0.09824999999999999,0
+"Pileća krilca","Chicken wings",meat,203,30,0,8.1,0,0,0.21025,0
+"Orah","Walnuts",nuts,654,15,14,65,0,0,0,9.1
+"Lešnik","Hazelnut",nuts,628,15,17,61,0,0,0,7.4
+"Indijski orah","Cashews",nuts,553,18,30,44,4.1,0,0.0119,0
+"Pistaći","Pistachios",nuts,560,20,28,45,10.6,7.66,0.0025,5.91
+"Semenke suncokreta","Sunflower seeds",nuts,584,21,20,51,8.6,2.62,0.0225,4.46
+"Bundevine semenke","Pumpkin seeds",nuts,559,30,11,49,5.08,0,0,0
+"Chia semenke","Chia seeds",nuts,486,17,42,31,34.4,0,0.04,3.33
+"Tahini","Tahini",nuts,595,17,21,53,4.7,0,0.0875,7.42
+"Lanene semenke","Flaxseeds",nuts,534,18,29,42,23.1,0,0.09175000000000001,3.28
+"Susam","Sesame seeds",nuts,573,17.7,23.4,49.7,11.8,0.3,0.0275,6.96
+"Orasi","Walnuts",nuts,650,15.8,8.8,61.4,0,0,0,9.1
+"Kikiriki puter","Peanut butter",nuts,588,25,20,50,6.32,0,0.5525,8.42
+"Kikiriki","Peanuts",nuts,567,26,16,49,0,0,0,16.2
+"Badem","Almonds",nuts,579,21,22,50,9.27,0,0.002235,0
+"Senf","Mustard",oils,66,4,5,4,3,1,3,0.2
+"Biber crni","Black pepper",oils,251,10,64,3.3,25,0.6,0.1,1.4
+"Cimet","Cinnamon",oils,247,4,81,1.2,53,2,0,0.3
+"Origano","Oregano",oils,265,9,69,4.3,42,4,0,1.5
+"Bosiljak","Basil",oils,23,3.1,2.6,0.6,1.6,0.3,0,0
+"Lovorov list","Bay leaf",oils,313,7.6,75,8.4,26,0,0,2.2
+"Soda bikarbona","Baking soda",oils,0,0,0,0,0,0,27,0
+"Kvasac","Yeast",oils,105,14,12,1.5,8,0,0.1,0.2
+"Maslinovo ulje","Olive oil",oils,884,0,0,100,0,0,0,14.4
+"Kokosovo ulje","Coconut oil",oils,862,0,0,100,0,0,0,82.5
+"Susamovo ulje","Sesame oil",oils,884,0,0,100,0,0,0,14.2
+"Margarin","Margarine",oils,717,0.2,0.7,81,0,0,1.7975,14.2
+"Dijon senf","Dijon mustard",oils,66,4,6,3.3,0,0,0,11.6
+"Kečap","Ketchup",oils,101,1,25,0.1,0.3,22,2.5,0
+"Vegeta","Vegeta seasoning",oils,200,5,20,2,2,10,50,1
+"Aleva paprika","Paprika powder",oils,282,14,54,13,34,10,0.1,2
+"Prah za pecivo","Baking powder",oils,53,0,27,0,0.2,0,10,0
+"Soja sos","Soy sauce",oils,53,8,4.9,0.6,0.8,1.7,13.975,0.011
+"Tartar sos","Tartar sauce",oils,211,1,7,20,0.5,4.25,1.6675,3.33
+"Teriyaki sos","Teriyaki sauce",oils,89,5.9,15.6,0,0.1,14.1,9.575,0
+"Ruzmarin sušeni","Dried rosemary",oils,331,4.9,64,15,42,0,0.1,7
+"Pesto sos","Pesto sauce",oils,440,5,6,45,1,2,2,8
+"Balsamiko sirće","Balsamic vinegar",oils,88,0.5,17,0,0,15,0.0575,0
+"Biber beli","White pepper",oils,296,10,68,2,26,0.6,0.1,0.6
+"Bundevino ulje","Pumpkin seed oil",oils,884,0,0,100,0,0,0,20
+"Suncokretovo ulje","Sunflower oil",oils,884,0,0,100,0,0,0,8.99
+"Laneno ulje","Flaxseed oil",oils,884,0,0,100,0,0,0.015,9.05
+"Ulje suncokretovo","Sunflower oil",oils,900,0,0,100,0,0,0,8.99
+"Dagnje","Mussels",seafood,86,12,3.7,2.2,0,0,0.715,0.425
+"Lignje","Squid",seafood,92,15.6,3.1,1.4,0,0,0.11,0.358
+"Škampi","Shrimp",seafood,99,24,0.2,0.3,0,0,0.2775,0.056
+"Meso jastoga","Lobster meat",seafood,89,19,0,0.9,0,0,1.0575,0.181
+"Vanilin šećer","Vanilla sugar",sweets,400,0,100,0,0,100,0,0
+"Kakao","Cocoa powder",sweets,228,19.6,57.9,13.7,33,1.7,0,8
+"Med","Honey",sweets,304,0.3,82,0,0.2,82.1,0.01,0
+"Čokolada mlečna","Milk chocolate",sweets,535,7.6,59,30,3.4,51.5,0.1975,18.5
+"Plazma keks","Plasma biscuit",sweets,445,6.5,73,14,2,4.04,2.675,11.9
+"Džem","Jam",sweets,278,0.4,69,0.1,1.1,48.5,0.08,0.01
+"Nutella","Nutella",sweets,539,6.3,58,31,0,56,0.1,10
+"Sladoled","Ice cream",sweets,207,3.5,24,11,0,18.6,0.3225,2.32
+"Hoisin sos","Hoisin sauce",sweets,220,3.3,44,3.4,2.8,27.3,4.05,0.568
+"Kreatin","Creatine",sweets,0,0,0,0,0,0,0,0
+"Whey protein","Whey protein",sweets,400,80,5,5,1,2,0.4,2
+"Čokolada crna (70%)","Dark chocolate 70%",sweets,598,7.8,46,43,10.9,24,0.05,24.5
+"Šećer beli","White sugar",sweets,387,0,100,0,0,99.2,0.0075,0
+"Beli šećer","White sugar",sweets,387,0,100,0,0,100,0,0
+"Žuti šećer","Brown sugar",sweets,380,0,98,0,0,97,0,0
+"Kokosov šećer","Coconut sugar",sweets,375,1,90,0.5,0,70,0.1,0.4
+"Eritritol","Erythritol",sweets,0,0,0,0,0,0,0,0
+"Stevija","Stevia",sweets,0,0,0,0,0,0,0,0
+"Đuveč","Djuvec rice",traditional,130,4,20,4,2,3,1,1
+"Karađorđeva šnicla","Karadjordje schnitzel",traditional,280,15,15,18,1,1,1.2,6
+"Pohovana piletina","Breaded chicken",traditional,250,20,10,15,1,0,1,3
+"Podvarak","Podvarak (baked sauerkraut)",traditional,100,3,15,4,3,3,1.5,1
+"Ajvar","Ajvar",traditional,103,1.4,12,5.8,2.5,6,1.5,0.5
+"Gibanica","Cheese pie",traditional,300,10,30,16,0.8,16.2,0.5425,1.51
+"Proja","Cornbread",traditional,240,6,38,7,14.3,13.2,3.575,0.922
+"Kajgana","Scrambled eggs",traditional,149,10,1.6,11,0,1.39,0.3625,3.33
+"Baklava","Baklava",traditional,428,6,48,24,1.5,30,0.5,8
+"Urmašice","Urmasice",traditional,400,5,55,18,1,25,0.3,5
+"Vanilice","Vanilice",traditional,460,4,52,26,0.5,30,0.2,7
+"Čvarci","Pork cracklings",traditional,590,30,1,51,0,0,2.625,3.23
+"Čobanac","Shepherd stew",traditional,160,12,6,10,1,1,1.5,4
+"Riblja čorba","Fish soup",traditional,75,8,4,3,0.5,1,1.2,1
+"Burek","Burek",traditional,300,8,30,16,1,1,1.5,7
+"Musaka","Moussaka",traditional,210,11,12,14,1.5,3,1.2,5
+"Sarma","Cabbage rolls",traditional,180,8,10,12,1.6,1.06,1.245,0.067
+"Jogurt 0.5%","",traditional,34,3,3.6,0.5,0,0,0,0
+"Punjena paprika","Stuffed peppers",traditional,120,7,8,6,1.5,3,1.2,2
+"Pita sa sirom","Cheese pie",traditional,280,10,30,13,1,1,1,6
+"Temeljac","Stock (broth)",traditional,7,1.1,0.4,0.2,0,0.09,0.5,0.133
+"Bubrezi Goveđi","Beef kidneys",traditional,86,15.7,0,2.6,0,0,0.455,0.868
+"Beli pšenični hleb","White bread",traditional,234,8,46,3,9.2,5,1.195,0.63
+"Boranija zelena","Green beans",traditional,18,2.1,2.4,0.1,3.4,3.22,0.0075,0
+"Brusnica","Cranberries",traditional,46,0.4,12.2,0.1,3.6,4.27,0.005,0.008
+"Bukovača","Oyster mushroom",traditional,38,2.8,6,0.4,2.85,0,0.002825,0
+"Bundeva semenke","Pumpkin seeds",traditional,554,29,15,46,5.08,0,0,0
+"Ćureći belo meso","Turkey breast",traditional,134,22,0,4.9,0,0.91,2.245,0.906
+"Đumbir","Ginger",traditional,80,1.8,18,0.8,2,1.7,0.0325,0.203
+"Jagode","Strawberries",traditional,32,0.7,7.7,0.3,2,4.89,0.0025,0.015
+"Ječmena kaša","Barley",traditional,184.1,3,30.3,7.3,17.3,0.8,0.03,0.482
+"Jogurt 1.5%","",traditional,52,3.6,4.4,1.5,0,17.1,0.165,10.7
+"Jogurt 2.8","Yogurt",traditional,54,3.1,4.2,1.8,0.2,1.24,0.0875,0.259
+"Jogurt 3.2","Yogurt",traditional,60,3.2,4.6,3.2,0.2,1.24,0.0875,0.259
+"Kajsija suva","Dried apricots",traditional,240,3.4,63,0.5,7.3,53.4,0.025,0.017
+"Kefir 2.8%","",traditional,54,3,3.6,2.8,0,4.61,0.1,0.658
+"Kefir 3.5%","",traditional,60,3.2,3.8,3.5,0,4.61,0.1,0.658
+"Kinoa","Quinoa",traditional,368,14,64,6,2.8,0.87,0.0175,0.231
+"Kiseli kupus","Sauerkraut",traditional,19,0.9,4.3,0.1,2.9,1.78,1.6525,0.034
+"Kiwi","",traditional,50,1,11,0.2,0,11.6,0.0275,0
+"Kopriva","Stinging nettle",traditional,42,2.7,7.5,0.1,6.9,0.25,0.01,0
+"Kozije mleko","Goat milk",traditional,72,3.8,3.8,4.5,0,4.45,0.125,2.67
+"Kozje kiselo mleko","Goat yogurt",traditional,55,3,3.5,3.2,0,2.17,1.0575,24.6
+"Krompir mladi","New potatoes",traditional,85,2,19.1,0.1,1.5,0.29,0.325,0.032
+"Kukuruz","Corn",traditional,100.1,3.6,21.2,0.1,0,0,0,13.4
+"Kupus zeleni","Cabbage",traditional,25,1,5,0,1.6,1.06,1.245,0.067
+"Leblebija","Chickpeas",traditional,364,19.3,60.6,6,10.8,10.8,0.16,0.693
+"Ljuta papričica","Chili pepper",traditional,32,1.7,7,0.2,1.7,0,0.9925,0.028
+"Losos filet","",traditional,99,17.1,0,3.4,1.4,3.67,1.085,2.83
+"Luk Beli","Garlic",traditional,136,6,28,0.5,2.7,0,0,0
+"Luk crni","Onion",traditional,40,1.1,9,0.1,1.7,4.24,0.01,0.042
+"Mandarine","Tangerines",traditional,48,1,11,0,0.2,9.9,0.0025,0.024
+"Med bagremov","Honey",traditional,337,0,82.8,0.1,0.2,82.1,0.01,0
+"Mleko kozije","Goat milk",traditional,72,3.8,3.8,4.5,0,4.45,0.125,2.67
+"Mleveno meso govedina","Ground beef",traditional,265,18.2,0.5,19.6,0,0,0.17,5.34
+"Narandža","Orange",traditional,47,0.9,12,0.1,0.7,60,0.14,0
+"Nektarina","Nectarine",traditional,44.2,1.1,10.6,0.3,1.7,7.89,0,0.025
+"Oslić fileti","Hake fillet",traditional,75,17,0,0.8,6.1,0.8,1.225,2.85
+"Paprika žuta","",traditional,22,0.5,3.1,0.3,34.9,10.3,0.17,2.14
+"Pasulj beli tetovac","White kidney beans",traditional,271,21.4,45.5,1.6,0.1,0,0.005,1.17
+"Patljidžan","Eggplant",traditional,24,1,5.7,0.2,2.5,4.8,4.175,0.14
+"Praziluk","Leek",traditional,60,1.5,14.2,0.3,1.8,3.9,0.05,0.04
+"Pšenični integralni hleb","Whole wheat bread",traditional,219,7.8,43.5,1,6.1,2.87,1.0525,0.208
+"Ražani hleb","Rye bread",traditional,254,8.5,51.5,1,5.8,3.85,1.5075,0.626
+"Repa bela","Turnip",traditional,84,3,7.1,0.3,2.4,0,0.045,0.032
+"Rotkvice","Radishes",traditional,16,0.7,3.4,0.1,1.6,1.86,0.0975,0.032
+"Smokve sušene","Dried figs",traditional,213,3.6,52.9,0,4.2,23.4,0.01,0.062
+"Suva šljiva","Prunes",traditional,240,2,64,0,3.3,39,0.0575,0.016
+"Suvo grožđe","Raisins",traditional,299,0,79.2,0.5,6.8,0,0.07,0.178
+"Urme","Dates",traditional,282,2.5,75,0.4,6.7,66.5,0.0025,0
+"Vrganj","Porcini mushroom",traditional,82,7.4,9.2,1.7,3.14,0,0.0022275,0
+"Humus ribela","Hummus",traditional,186.9,7.2,10.8,9,5.5,0.62,1.065,2.56
+"Pileći batak bez koze","Chicken thigh",traditional,216,27,0,11.2,0,0,0.1275,12.1
+"Dimljena svinjska rebra","Smoked pork ribs",traditional,210,7.9,2.2,19.2,0,0,2.12,6.08
+"Crna cokolada","Dark chocolate",traditional,566,9.5,34,41,6.5,47.6,0.015,0
+"Konzervisana skusa","Canned mackerel",traditional,357,17,0,32,0,0,0.9475,1.86
+"Mleko bez laktoze","Lactose free milk",traditional,41.6,3.2,3.6,1.6,0,55.7,0.395,18.3
+"Yamamoti Iso","Green tea",traditional,108,26,0.4,0.1,0,0,0,0
+"Palačinke","Pancakes",traditional,227,6,28,9,3.3,1.79,1.91,2.5
+"Punjene paprike","Stuffed peppers",traditional,155,7,12,9,3.2,8.27,3.5,0.845
+"Jogurt 1%","",traditional,41,3.3,4,1,0,2.72,1.015,0.645
+"Jogurt kefir 0.5%","",traditional,32,3,3.6,0.5,0,4.61,0.1,0.658
+"Paprika slatka crvena","",traditional,28,1,5,0,34.9,10.3,0.17,2.14
+"Sir feta","",traditional,264,14,4.1,21.3,0,0,2.85,13.3
+"Čeri paradajz","Cherry tomatoes",traditional,21,1.5,4.4,0.3,16.5,43.9,0.335,0.062
+"Jaja A klasa","Eggs",traditional,151,13,0,11,0,0,0,0
+"Rinflajš","Rinflajs (stuffed beef)",traditional,250,20,5,16,0.5,1,1.5,6
+"Dzem od sljiva","Plum jam",traditional,107,1.1,24.9,0.3,1.4,9.92,0,0.017
+"Boranija žuta","Yellow beans",traditional,28,2,5,0,3.4,3.27,0.015,0.026
+"Endevija","Endive",traditional,10,0.9,1.1,0.3,3.1,0.25,0.055,0.048
+"Kajsije","Apricots",traditional,48,1.4,11.1,0.4,2,9.24,0.0025,0.027
+"Kupine","Blackberries",traditional,43,1.4,10,0.5,5.3,4.88,0.0025,0.014
+"Luk mladi","Spring onions",traditional,35,1,7.5,0.2,2.6,2.33,0.04,0.032
+"Prokelj","Brussels sprouts",traditional,38,3,7,0.1,4.78,0,0.06425,0
+"Tikvice","Zucchini",traditional,15,1.3,2.3,0.1,1.1,0,0.0075,0.083
+"Dimljena kolenica","Smoked pork knuckle",traditional,11.5,1.9,1.3,11.9,0,0,2.12,6.08
+"Svinjska mast","Pork lard",traditional,900,0,0,100,0,0,0,39.2
+"Prebranac","Baked beans",traditional,145,7,18,5,6,2,1.5,2
+"Čia semenke","Chia seeds",traditional,486,16.5,42.1,30.7,34.4,0,0.04,3.33
+"Dunja","Quince",traditional,57,0.4,13.8,0,1.9,0,0.01,0.01
+"Grašak smrznuti","Frozen peas",traditional,59,5.4,7.1,0.7,3.4,0,0.1975,0.084
+"Grožđe crno","Black grapes",traditional,54,0.5,13.5,0.1,9.9,0,7.125,0.312
+"Čija semenke","Chia seeds",traditional,486,16.54,42.12,30.74,34.4,0,0.04,3.33
+"Krompir slatki","Sweet potato",traditional,90,2,21,0,5.3,0,0.015,0.111
+"Masline zelene","Green olives",traditional,145,1,3.8,15.3,4,0,4.05,2.3
+"Sardine","Sardines",traditional,208,24.62,0,11.45,0,0,0,29.9
+"Borovnice","Blueberries",traditional,56,0.6,14.3,0.6,0,0,0,0
+"Goveđi but","Beef round",traditional,276,15,0,23.5,0,0,0.11375,1.7
+"Mleveno meso svinjetina","Ground pork",traditional,242,13,2,30,0,0,0.134,6.28
+"Integralni dvopek","Whole wheat rusk",traditional,389,12.9,60.7,8.7,0,0,0.6325,1.38
+"Extra devičansko maslinovo ulje","Extra virgin olive oil",traditional,884,0,0,100,0,0,0,15.4
+"Piletina belo","Chicken breast",traditional,116,21,0,3,0,0,0,0.703
+"Palenta","Polenta",traditional,217,5,43,0.9,0,0,0,0
+"Grejpfrut","Grapefruit",traditional,42,1,11,0,0.652,0,0,0
+"Luk Crveni","Red onion",traditional,40,1.1,9.3,0.1,2.2,0,0.0025,0
+"Pirinač beli dugo zrno","Long grain white rice",traditional,368,7,79,1,0.149,0,0.001155,0
+"Celer koren","Celery root",traditional,16,0.7,3,0.2,0,0,0.243,0
+"Celer štap","Celery",traditional,50,1,2,0,0,0,0.243,0
+"Grožđe belo","White grapes",traditional,60,0.6,15.3,0,0,0,0.017975,0
+"Jogurt 0%","Nonfat yogurt",traditional,57,10.3,4,0,0,0,0.12875,0
+"Kupus crveni","Red cabbage",traditional,31,1.4,7.4,0.2,0,0,0.02925,0
+"Leblenija Deleze u konzervi","Canned chickpeas",traditional,123,6.3,16,2.5,0,0,0.505,0
+"Maline","Raspberries",traditional,52,1.2,11.9,0.7,0,0,0,0
+"Salata zelena","Lettuce",traditional,14,1,2,0,0,0,0.04025,0
+"Vlašac","Chives ",veggies,30,3.3,4.4,0.7,2.5,1.9,0,0
+"Krompir","Potato",veggies,77,2,17,0.1,6.3,9.38,0.9375,0
+"Šargarepa","Carrot",veggies,41,0.9,9.6,0.2,23.6,38.8,0.6875,0.256
+"Beli luk","Garlic",veggies,149,6.4,33,0.5,2.7,0,0,0
+"Paradajz","Tomato",veggies,18,0.9,3.9,0.2,16.5,43.9,0.335,0.062
+"Krastavac","Cucumber",veggies,15,0.7,3.6,0.1,0.7,1.38,0.005,0.078
+"Tikvica","Zucchini",veggies,17,1.2,3.1,0.3,1.1,0,0.0075,0.083
+"Patlidžan","Eggplant",veggies,25,1,6,0.2,2.5,4.8,4.175,0.14
+"Kupus","Cabbage",veggies,25,1.3,5.8,0.1,1.6,1.06,1.245,0.067
+"Kelj","Kale",veggies,49,4.3,8.8,0.9,4.1,0.99,0.1325,0.178
+"Spanać","Spinach",veggies,23,2.9,3.6,0.4,0.7,1.85,1.415,6.09
+"Blitva","Swiss chard",veggies,19,1.8,3.7,0.2,1.6,1.1,0.5325,0.03
+"Boranija","Green beans",veggies,31,1.8,7,0.1,3.4,3.22,0.0075,0
+"Cvekla","Beetroot",veggies,43,1.6,9.6,0.2,2.8,0,0,0
+"Rotkvica","Radish",veggies,16,0.7,3.4,0.1,1.6,1.86,0.0975,0.032
+"Šampinjoni","Mushrooms",veggies,22,3.1,3.3,0.3,3.14,0,0.0022275,0
+"Kukuruz šećerac","Sweet corn",veggies,86,3.2,19,1.2,2.7,3.22,0.0375,0.182
+"Aji amarillo pasta","Aji amarillo paste",veggies,60,1.5,12,1,4.8,36.2,0.0225,2.63
+"Bundeva","Pumpkin",veggies,26,1,6.5,0.1,0.5,2.76,0.0025,0.052
+"Kapari","Capers",veggies,23,2.4,4.9,0.9,3.2,0.41,5.875,0.233
+"Komorač","Fennel",veggies,31,1.2,7.3,0.2,2.05,0,0.1225,0
+"Masline","Olives",veggies,145,1,3.8,15.3,0,0,2.41,5.85
+"Mešano lisnato povrće za salatu","Mixed salad greens",veggies,20,1.8,3,0.2,0.1,6.67,2.1675,5.98
+"Pak choi","Pak choi",veggies,13,1.5,2.2,0.2,1,1.18,0.1625,0.027
+"Paradajz iz konzerve, seckani","Canned chopped tomatoes",veggies,32,1.6,7.3,0.3,0,0,3.2,6.29
+"Paradajz pire","Tomato puree",veggies,38,1.7,8.6,0.2,1.97,0,0.0735,0
+"Pastrnak","Parsnip",veggies,75,1.2,18,0.3,4.9,4.8,0.025,0.05
+"Rimska salata","Romaine lettuce",veggies,17,1.2,3.3,0.3,2.1,1.19,0.02,0.039
+"Rukola","Arugula",veggies,25,2.6,3.7,0.7,1.6,2.05,0.0675,0.086
+"Slatki krompir","Sweet potato",veggies,86,1.6,20,0.1,5.3,0,0.015,0.111
+"Šparoge","Asparagus",veggies,20,2.2,3.9,0.1,2.1,1.88,0.005,0.04
+"Sveža čili papričica","Fresh chili pepper",veggies,40,1.9,8.8,0.4,1.7,0,0.9925,0.028
+"Sveži đumbir","Fresh ginger",veggies,80,1.8,17.8,0.8,1.6,0.3,0.01,0.041
+"Halapenjo papričica ukiseljena","Pickled jalapeño peppers ",veggies,27,1.5,13,0.4,2.6,1.6,3.575,0.061
+"Crni luk","Onion",veggies,40,1.1,9.3,0.1,1.7,4.24,0.01,0.042
+"Paprika crvena","Red bell pepper",veggies,31,1,6,0.3,1.16,0,0,0
+"Karfiol","Cauliflower",veggies,25,1.9,5,0.3,1.95,0,0.05,0
+"Peršun","Parsley",veggies,36,3,6.3,0.8,3.3,0.85,0.14,0.132
+"Kokosovo mleko","Coconut milk",veggies,230,2.3,5.5,24,0,2.5,0.0475,2.08
+"Povrće za stir-fry","Stir-fry vegetables",veggies,45,2.5,8,0.4,3.6,0.3,0.0125,0.032
+"Šafran","Saffron",veggies,310,11.4,65,5.9,3.9,0,0.37,1.59
+"Brokoli","Broccoli",veggies,34,2.8,7,0.4,2.4,0,0.09,0.039
+"Batat","Sweet potato",veggies,86,1.6,20,0.1,3,4.2,0.1,0
+"Avokado","Avocado",veggies,160,2,9,15,0,0,0,11.6
+"Grašak","Peas",veggies,81,5.4,14,0.4,0,0,0.00865,0
+"Paprika zelena","Green bell pepper",veggies,20,0.9,4.6,0.2,0.942,0,0,0
+"Celer","Celery",veggies,16,0.7,3,0.2,0,0,0.243,0
+"Mešano lisnato povrće","Mixed leafy greens",veggies,25,2,3.5,0.3,0,0,0.0175,0.066
