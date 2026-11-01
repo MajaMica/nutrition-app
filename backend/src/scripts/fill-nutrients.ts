@@ -19,7 +19,7 @@ async function searchUSDA(foodName: string) {
     const res = await axios.get('https://api.nal.usda.gov/fdc/v1/foods/search', {
       params: {
         api_key: USDA_API_KEY,
-        query: foodName,
+        query: foodName.replace(/\(.*?\)/g, '').trim(),
         dataType: 'Foundation,SR Legacy',
         pageSize: 1
       }
