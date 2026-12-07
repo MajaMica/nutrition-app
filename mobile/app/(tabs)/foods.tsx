@@ -1,177 +1,136 @@
-import { useState, useEffect } from "react";
-import { View, Text, TextInput, ScrollView, Pressable, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
-import { useLanguage } from "../../contexts/LanguageContext";
-import i18n from "../../locales";
-import { apiGet } from "../../lib/api";
-
-type Category = {
-  id: string;
-  labelKey: string;
-  icon: string;
-};
-
-type Food = {
-  id: string;
-  name: string;
-  nameEn: string | null;
-  category: string;
-  calories: number;
-  icon: string | null;
-};
-
-const CATEGORIES: Category[] = [
-  { id: "all", labelKey: "foods.all", icon: "🍽️" },
-  { id: "dairy", labelKey: "foods.dairy", icon: "🧀" },
-  { id: "meat", labelKey: "foods.meat", icon: "🥩" },
-  { id: "fish", labelKey: "foods.fish", icon: "🐟" },
-  { id: "seafood", labelKey: "foods.seafood", icon: "🦐" },
-  { id: "veggies", labelKey: "foods.veggies", icon: "🥕" },
-  { id: "fruits", labelKey: "foods.fruits", icon: "🍎" },
-  { id: "grains", labelKey: "foods.grains", icon: "🌾" },
-  { id: "legumes", labelKey: "foods.legumes", icon: "🫘" },
-  { id: "nuts", labelKey: "foods.nuts", icon: "🥜" },
-  { id: "oils", labelKey: "foods.oils", icon: "🫒" },
-  { id: "sweets", labelKey: "foods.sweets", icon: "🍫" },
-  { id: "drinks", labelKey: "foods.drinks", icon: "🥤" },
-  { id: "traditional", labelKey: "foods.traditional", icon: "🥘" },
-];
+import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useTheme } from "../../contexts/ThemeContext";
+import { useFoods } from "../../hooks/useFoods";
+import { colors } from "../../theme/tokens";
+import SearchField from "../../components/ui/SearchField";
+import FoodCategoryFilter from "../../components/foods/FoodCategoryFilter";
+import FoodListItem from "../../components/foods/FoodListItem";
 
 export default function FoodsScreen() {
-  const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [foods, setFoods] = useState<Food[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { language } = useLanguage();
-  const t = (key: string) => i18n.t(key);
+  const { t } = useTranslation();
+  const { theme } = useTheme();
+  const palette = colors[theme];
 
-  useEffect(() => {
-    async function load() {
-      try {
-        setLoading(true);
-        const data = await apiGet<Food[]>("/foods");
-        setFoods(data);
-        setError(null);
-      } catch (e) {
-        setError(String(e));
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
-
-  const filtered = foods.filter((food) => {
-    const matchesCategory =
-      selectedCategory === "all" || food.category === selectedCategory;
-    const matchesQuery = food.name.toLowerCase().includes(query.toLowerCase());
-    return matchesCategory && matchesQuery;
-  });
+  const {
+    foods,
+    query,
+    setQuery,
+    selectedCategory,
+    setSelectedCategory,
+    loading,
+    error,
+    reload,
+  } = useFoods();
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="pt-4 pb-2 px-4">
-        <Text className="text-text text-lg font-bold text-center">
+      <View className="px-4 pt-4 pb-4 gap-1">
+        <Text className="text-text text-2xl font-bold">
           {t("foods.title")}
+        </Text>
+
+        <Text className="text-textSecondary text-sm">
+          {t("foods.subtitle")}
         </Text>
       </View>
 
-      <View className="px-4 py-3">
-        <View className="h-12 bg-surface rounded-xl flex-row items-center px-4">
-          <Text className="text-textSecondary text-lg mr-2">🔍</Text>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t("foods.search")}
-            placeholderTextColor="#9EADBF"
-            className="flex-1 text-text text-base h-full"
+      <SearchField
+        value={query}
+        onChange={setQuery}
+        placeholderKey="foods.search"
+      />
+
+      <FoodCategoryFilter
+        value={selectedCategory}
+        onChange={setSelectedCategory}
+      />
+
+      {loading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator
+            color={palette.primary}
+            size="large"
           />
+          <Text className="text-textSecondary text-sm mt-4">
+            {t("common.loading")}
+          </Text>
         </View>
-      </View>
+      ) : error ? (
+        <View className="flex-1 items-center justify-center px-8 gap-4">
+          <Ionicons
+            name="cloud-offline-outline"
+            size={42}
+            color={palette.textSecondary}
+          />
 
-      <View style={{ height: 56 }}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={true}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: "center" }}
-        >
-          {CATEGORIES.map((category) => {
-            const isActive = selectedCategory === category.id;
-            return (
-              <Pressable
-                key={category.id}
-                onPress={() => setSelectedCategory(category.id)}
-                className={`px-3 h-9 rounded-full flex-row items-center gap-1.5 border ${
-                  isActive ? "bg-primary border-primary" : "bg-surface border-border"
-                }`}
-              >
-                <Text className="text-sm">{category.icon}</Text>
-                <Text
-                  className={`text-xs font-medium ${
-                    isActive ? "text-background" : "text-text"
-                  }`}
-                >
-                  {t(category.labelKey)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
+          <Text className="text-text text-base font-semibold text-center">
+            {t("foods.loadError")}
+          </Text>
 
-      <ScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16 }}
-      >
-        {loading ? (
-          <View className="items-center py-12">
-            <ActivityIndicator color="#B3FF47" size="large" />
-            <Text className="text-textSecondary text-sm mt-4">
-              {t("common.loading")}
+          <Pressable
+            onPress={reload}
+            accessibilityRole="button"
+            className="bg-primary/10 border border-primary rounded-xl px-6 py-3"
+          >
+            <Text className="text-primary text-sm font-semibold">
+              {t("foods.retry")}
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          <View className="mx-4 py-3 flex-row items-center justify-between border-b border-border">
+            <Text className="text-textSecondary text-xs font-medium">
+              {t("foods.resultCount")} · {foods.length}
+            </Text>
+
+            <Text className="text-textSecondary text-xs">
+              {t("foods.per100g")}
             </Text>
           </View>
-        ) : error ? (
-          <View className="items-center py-12">
-            <Text className="text-4xl mb-3">⚠️</Text>
-            <Text className="text-textSecondary text-base text-center">
-              {error}
-            </Text>
-          </View>
-        ) : filtered.length === 0 ? (
-          <View className="items-center py-12">
-            <Text className="text-4xl mb-3">🔍</Text>
-            <Text className="text-textSecondary text-base">
-              {t("foods.noResults")}
-            </Text>
-          </View>
-        ) : (
-          filtered.map((food) => (
-            <Pressable
-              key={food.id}
-              onPress={() => router.push(`/food/${food.id}`)}
-              className="py-3 flex-row items-center gap-4 border-b border-border/40"
-            >
-              <View className="w-12 h-12 bg-surface rounded-xl items-center justify-center">
-                <Text className="text-2xl">{food.icon || "🍽️"}</Text>
-              </View>
-              <View className="flex-1">
-                <Text className="text-text text-base font-medium mb-0.5">
-                  {language === "en" && food.nameEn ? food.nameEn : food.name}
-                </Text>
-                <Text className="text-textSecondary text-sm">
-                  {food.calories} kcal / 100g
+
+          <FlatList
+            data={foods}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <FoodListItem food={item} />
+            )}
+            ItemSeparatorComponent={() => (
+              <View className="h-px bg-border/40" />
+            )}
+            ListEmptyComponent={
+              <View className="items-center py-16 gap-3">
+                <Ionicons
+                  name="search-outline"
+                  size={38}
+                  color={palette.textSecondary}
+                />
+                <Text className="text-textSecondary text-sm text-center">
+                  {t("foods.noResults")}
                 </Text>
               </View>
-              <Text className="text-textSecondary text-lg">›</Text>
-            </Pressable>
-          ))
-        )}
-
-        <View className="h-6" />
-      </ScrollView>
+            }
+            contentContainerStyle={{
+              paddingHorizontal: 16,
+              paddingBottom: 24,
+            }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            initialNumToRender={12}
+            maxToRenderPerBatch={10}
+            windowSize={5}
+          />
+        </>
+      )}
     </SafeAreaView>
   );
 }

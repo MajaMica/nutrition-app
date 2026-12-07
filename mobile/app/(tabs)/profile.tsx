@@ -1,178 +1,154 @@
-import { useState, useCallback } from "react";
-import { View, Text, ScrollView, Pressable, Alert } from "react-native";
+import { useState, useRef } from "react";
+import { View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, useFocusEffect } from "expo-router";
-import { supabase } from "../../lib/supabase";
+import { router } from "expo-router";
 import { signOut } from "../../lib/auth";
-import { apiGetAuth } from "../../lib/api";
-import { useLanguage } from "../../contexts/LanguageContext";
-import i18n from "../../locales";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useTheme } from "../../contexts/ThemeContext";
-
-type MenuItem = {
-  id: string;
-  label: string;
-  value?: string;
-  onPress?: () => void;
-};
-
-type Section = {
-  id: string;
-  title: string;
-  items: MenuItem[];
-};
-
-type UserProfile = {
-  name: string | null;
-  email: string;
-};
+import { useAccountProfile } from "../../hooks/useAccountProfile";
+import ProfileHeader from "../../components/profile/ProfileHeader";
+import ProfileSection from "../../components/profile/ProfileSection";
+import LogoutButton from "../../components/profile/LogoutButton";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import type { ProfileMenuItemData } from "../../components/profile/ProfileMenuItem";
 
 export default function ProfileScreen() {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const { language } = useLanguage();
+  const { user, loading, error } = useAccountProfile();
+  const { t, language } = useTranslation();
   const { theme } = useTheme();
-  const t = (key: string) => i18n.t(key);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadUser();
-    }, [])
-  );
+  const [logoutVisible, setLogoutVisible] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
+  const logoutRef = useRef(false);
 
-  async function loadUser() {
-    try {
-      const profile = await apiGetAuth<UserProfile>("/profile");
-      setUser(profile);
-    } catch {
-      const { data } = await supabase.auth.getUser();
-      if (data.user) {
-        setUser({
-          name: (data.user.user_metadata?.name as string) || "Korisnik",
-          email: data.user.email || "",
-        });
-      }
-    }
-  }
+  async function handleLogout() {
+    if (logoutRef.current) return;
 
-  const handleLogout = async () => {
+    logoutRef.current = true;
+    setLogoutVisible(false);
+    setLoggingOut(true);
+    setLogoutError(false);
+
     try {
       await signOut();
       router.replace("/auth/login");
-    } catch (error: any) {
-      Alert.alert("Greska", error.message);
+    } catch {
+      setLogoutError(true);
+    } finally {
+      logoutRef.current = false;
+      setLoggingOut(false);
     }
-  };
+  }
 
-  const SECTIONS: Section[] = [
+  const accountItems: ProfileMenuItemData[] = [
     {
-      id: "account",
-      title: t("profile.account"),
-      items: [
-        {
-          id: "personal",
-          label: t("profile.personalInfo"),
-          onPress: () => router.push("/account/personal"),
-        },
-        {
-          id: "preferences",
-          label: t("profile.preferences"),
-          onPress: () => router.push("/account/preferences"),
-        },
-        {
-          id: "notifications",
-          label: t("profile.notifications"),
-          onPress: () => router.push("/account/notifications"),
-        },
-        {
-  id: "subscription",
-  label: t("profile.subscription"),
-  onPress: () => router.push("/account/subscription"),
-},
-      ],
+      id: "personal",
+      label: t("profile.personalInfo"),
+      icon: "person-outline",
+      onPress: () => router.push("/account/personal"),
     },
     {
-      id: "app",
-      title: t("profile.appSettings"),
-      items: [
-        {
-          id: "language",
-          label: t("profile.language"),
-          value: language === "sr" ? "Srpski" : "English",
-          onPress: () => router.push("/account/language"),
-        },
-        {
-          id: "theme",
-          label: t("profile.theme"),
-          value: theme === "dark" ? t("profile.themeDark") : t("profile.themeLight"),
-          onPress: () => router.push("/account/theme"),
-        },
-        {
-          id: "about",
-          label: t("profile.about"),
-          onPress: () => router.push("/account/about"),
-        },
-      ],
+      id: "preferences",
+      label: t("profile.preferences"),
+      icon: "options-outline",
+      onPress: () => router.push("/account/preferences"),
+    },
+    {
+      id: "notifications",
+      label: t("profile.notifications"),
+      icon: "notifications-outline",
+      onPress: () => router.push("/account/notifications"),
+    },
+  ];
+
+  const appItems: ProfileMenuItemData[] = [
+    {
+      id: "language",
+      label: t("profile.language"),
+      icon: "globe-outline",
+      value: language === "sr" ? "Srpski" : "English",
+      onPress: () => router.push("/account/language"),
+    },
+    {
+      id: "theme",
+      label: t("profile.theme"),
+      icon: theme === "dark" ? "moon-outline" : "sunny-outline",
+      value: t(
+        theme === "dark"
+          ? "profile.themeDark"
+          : "profile.themeLight"
+      ),
+      onPress: () => router.push("/account/theme"),
+    },
+    {
+      id: "about",
+      label: t("profile.about"),
+      icon: "information-circle-outline",
+      onPress: () => router.push("/account/about"),
     },
   ];
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="pt-4 pb-3 px-4">
-        <Text className="text-text text-lg font-bold text-center">
+    <SafeAreaView
+      className="flex-1 bg-background"
+      edges={["top"]}
+    >
+      <View className="px-4 pt-4 pb-5">
+        <Text className="text-text text-2xl font-bold">
           {t("profile.title")}
         </Text>
       </View>
 
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="px-4 py-4 flex-row items-center gap-4">
-          <View className="w-24 h-24 rounded-full bg-surface items-center justify-center border border-border">
-            <Text className="text-4xl">👤</Text>
-          </View>
-          <View className="flex-1">
-            <Text className="text-text text-2xl font-bold mb-1" numberOfLines={1}>
-              {user?.name || "..."}
-            </Text>
-            <Text className="text-textSecondary text-sm" numberOfLines={1}>
-              {user?.email || "..."}
-            </Text>
-          </View>
-        </View>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
+        <ProfileHeader
+          user={user}
+          loading={loading}
+          error={error}
+        />
 
-        {SECTIONS.map((section) => (
-          <View key={section.id} className="mb-2">
-            <View className="px-4 pt-5 pb-2">
-              <Text className="text-text text-lg font-bold">{section.title}</Text>
-            </View>
+        <ProfileSection
+          title={t("profile.account")}
+          items={accountItems}
+        />
 
-            {section.items.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={item.onPress}
-                className="px-4 h-14 flex-row items-center justify-between border-b border-border/40"
-              >
-                <Text className="text-text text-base">{item.label}</Text>
-                <View className="flex-row items-center gap-2">
-                  {item.value && (
-                    <Text className="text-textSecondary text-sm">{item.value}</Text>
-                  )}
-                  <Text className="text-textSecondary text-lg">›</Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        ))}
+        <ProfileSection
+          title={t("profile.appSettings")}
+          items={appItems}
+        />
 
-        <Pressable
-          onPress={handleLogout}
-          className="mx-4 mt-6 mb-8 py-4 rounded-2xl border border-border items-center"
-        >
-          <Text className="text-textSecondary text-base font-medium">
-            {t("profile.logout")}
+        <LogoutButton
+          loading={loggingOut}
+          onPress={() => {
+            setLogoutError(false);
+            setLogoutVisible(true);
+          }}
+        />
+
+        {logoutError && (
+          <Text
+            accessibilityRole="alert"
+            className="mx-4 mb-4 text-red-500 text-sm text-center"
+          >
+            {t("profile.logoutError")}
           </Text>
-        </Pressable>
-
-        <View className="h-6" />
+        )}
       </ScrollView>
+
+      <ConfirmDialog
+        visible={logoutVisible}
+        title={t("profile.logoutTitle")}
+        description={t("profile.logoutDescription")}
+        confirmLabel={t("profile.logout")}
+        cancelLabel={t("common.cancel")}
+        variant="default"
+        onConfirm={handleLogout}
+        onCancel={() => setLogoutVisible(false)}
+      />
     </SafeAreaView>
   );
 }

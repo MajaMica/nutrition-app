@@ -1,31 +1,47 @@
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
-import i18n from "../../locales";
+import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useTheme } from "../../contexts/ThemeContext";
+import { colors } from "../../theme/tokens";
+import AccountHeader from "../../components/account/AccountHeader";
 
 export default function NotificationsScreen() {
-  const t = (key: string) => i18n.t(key);
+  const { t } = useTranslation();
+  const { theme } = useTheme();
+  const palette = colors[theme];
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="px-4 pt-4 pb-3 flex-row items-center">
-        <Pressable
-          onPress={() => router.back()}
-          className="w-12 h-12 items-center justify-center"
-        >
-          <Text className="text-text text-2xl">←</Text>
-        </Pressable>
-        <Text className="text-text text-lg font-bold flex-1 text-center mr-12">
-          {t("account.notificationsTitle")}
-        </Text>
-      </View>
+      <AccountHeader title={t("account.notificationsTitle")} />
 
       <View className="flex-1 items-center justify-center px-6">
-        <Text className="text-6xl mb-4">🔔</Text>
-        <Text className="text-text text-xl font-bold mb-2 text-center">
+        <View
+          className="w-28 h-28 rounded-full items-center justify-center mb-6 border"
+          style={{
+            backgroundColor: `${palette.primary}08`,
+            borderColor: `${palette.primary}20`,
+          }}
+        >
+          <View
+            className="w-20 h-20 rounded-full items-center justify-center"
+            style={{
+              backgroundColor: `${palette.primary}12`,
+            }}
+          >
+            <Ionicons
+              name="notifications-outline"
+              size={38}
+              color={palette.primary}
+            />
+          </View>
+        </View>
+
+        <Text className="text-text text-xl font-bold text-center mb-3">
           {t("placeholder.comingSoon")}
         </Text>
-        <Text className="text-textSecondary text-sm text-center">
+
+        <Text className="text-textSecondary text-sm leading-6 text-center max-w-xs">
           {t("placeholder.notificationsDesc")}
         </Text>
       </View>

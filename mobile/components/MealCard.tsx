@@ -1,4 +1,8 @@
 import { useEffect } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../contexts/ThemeContext";
+import { colors } from "../theme/tokens";
+import AccentEdge from "./ui/AccentEdge";
 import { View, Text, Image, Pressable, Dimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -12,7 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
-const SWIPE_THRESHOLD = 100;
+const SWIPE_THRESHOLD = 80;
 
 type Recipe = {
   id: string;
@@ -40,7 +44,7 @@ type Props = {
   };
 };
 
-const CARD_HEIGHT = 340;
+const CARD_HEIGHT = 270;
 
 export default function MealCard({
   recipe,
@@ -53,6 +57,10 @@ export default function MealCard({
   totalCount,
   labels,
 }: Props) {
+  const { theme } = useTheme();
+  const palette = colors[theme];
+  const dark = theme === "dark";
+
   const displayTitle =
     language === "en" && recipe.titleEn ? recipe.titleEn : recipe.title;
 
@@ -95,9 +103,11 @@ export default function MealCard({
   }
 
   const panGesture = Gesture.Pan()
+    .activeOffsetX([-15, 15])
+    .failOffsetY([-10, 10])
     .onUpdate((event) => {
       translateX.value = event.translationX;
-      translateY.value = event.translationY * 0.3;
+      translateY.value = 0;
       rotate.value = interpolate(
         event.translationX,
         [-SCREEN_WIDTH, 0, SCREEN_WIDTH],
@@ -105,7 +115,7 @@ export default function MealCard({
       );
     })
     .onEnd((event) => {
-      if (event.translationX < -SWIPE_THRESHOLD && hasNext) {
+      if (event.translationX < -SWIPE_THRESHOLD && hasNext && currentIndex < totalCount - 1) {
         translateX.value = withTiming(-SCREEN_WIDTH * 1.2, {
           duration: 300,
           easing: Easing.out(Easing.cubic),
@@ -167,21 +177,23 @@ export default function MealCard({
     <View>
       <View
         style={{
-          height: CARD_HEIGHT + 80,
-          paddingTop: 32,
-          paddingBottom: 32,
+          height: CARD_HEIGHT + 32,
+          paddingTop: 8,
+          paddingBottom: 16,
         }}
       >
         {hasNext && currentIndex + 2 < totalCount && (
           <View
             className="absolute bg-surface border border-border rounded-3xl"
             style={{
-              left: 28,
-              right: 28,
-              top: 44,
+              left: 24,
+              right: 24,
+              top: 23,
               height: CARD_HEIGHT,
-              transform: [{ rotate: "-4deg" }],
-              opacity: 0.35,
+              backgroundColor: dark ? "#24291E" : "#E3EADB",
+              borderColor: dark ? "#414D32" : "#C4D3B6",
+              transform: [{ rotate: "-5deg" }],
+              opacity: 1,
               shadowColor: "#000",
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.15,
@@ -194,12 +206,14 @@ export default function MealCard({
           <View
             className="absolute bg-surface border border-border rounded-3xl"
             style={{
-              left: 16,
-              right: 16,
-              top: 38,
+              left: 12,
+              right: 12,
+              top: 16,
               height: CARD_HEIGHT + 4,
-              transform: [{ rotate: "2.5deg" }],
-              opacity: 0.6,
+              backgroundColor: dark ? "#292929" : "#EDEDED",
+              borderColor: dark ? "#424242" : "#D2D2D2",
+              transform: [{ rotate: "3.5deg" }],
+              opacity: 1,
               shadowColor: "#000",
               shadowOffset: { width: 0, height: 6 },
               shadowOpacity: 0.2,
@@ -215,13 +229,13 @@ export default function MealCard({
                 position: "absolute",
                 left: 0,
                 right: 0,
-                top: 32,
+                top: 8,
                 height: CARD_HEIGHT,
                 shadowColor: "#000",
                 shadowOffset: { width: 0, height: 16 },
-                shadowOpacity: 0.5,
-                shadowRadius: 24,
-                elevation: 16,
+                shadowOpacity: 0.25,
+                shadowRadius: 12,
+                elevation: 6,
               },
               mainCardStyle,
             ]}
@@ -230,22 +244,28 @@ export default function MealCard({
               onPress={onPress}
               className="bg-surface border border-border rounded-3xl overflow-hidden flex-1"
             >
+              <AccentEdge />
+
               {recipe.image ? (
                 <Image
                   source={{ uri: recipe.image }}
-                  className="w-full h-40"
+                  className="w-full h-32"
                   resizeMode="cover"
                 />
               ) : (
-                <View className="w-full h-40 bg-background items-center justify-center">
-                  <Text className="text-6xl">🍽️</Text>
+                <View className="w-full h-32 bg-background items-center justify-center">
+                  <Ionicons
+                    name="restaurant-outline"
+                    size={42}
+                    color={palette.textSecondary}
+                  />
                 </View>
               )}
 
-              <View className="p-4 flex-1 justify-between">
+              <View className="p-3 flex-1 justify-between">
                 <View>
                   <Text
-                    className="text-text text-lg font-bold mb-2"
+                    className="text-text text-base font-bold mb-1"
                     numberOfLines={2}
                   >
                     {displayTitle}
@@ -255,8 +275,8 @@ export default function MealCard({
                   </Text>
                 </View>
 
-                <View className="flex-row gap-2 mt-3">
-                  <View className="flex-1 bg-background rounded-xl py-2 items-center">
+                <View className="flex-row gap-2 mt-2">
+                  <View className="flex-1 bg-background rounded-xl py-1.5 items-center">
                     <Text className="text-textSecondary text-[10px] mb-0.5">
                       P
                     </Text>
@@ -264,7 +284,7 @@ export default function MealCard({
                       {Math.round(recipe.protein)}g
                     </Text>
                   </View>
-                  <View className="flex-1 bg-background rounded-xl py-2 items-center">
+                  <View className="flex-1 bg-background rounded-xl py-1.5 items-center">
                     <Text className="text-textSecondary text-[10px] mb-0.5">
                       UH
                     </Text>
@@ -272,7 +292,7 @@ export default function MealCard({
                       {Math.round(recipe.carbs)}g
                     </Text>
                   </View>
-                  <View className="flex-1 bg-background rounded-xl py-2 items-center">
+                  <View className="flex-1 bg-background rounded-xl py-1.5 items-center">
                     <Text className="text-textSecondary text-[10px] mb-0.5">
                       M
                     </Text>
@@ -284,7 +304,7 @@ export default function MealCard({
               </View>
             </Pressable>
 
-            {/* Overlay: DRUGA OPCIJA */}
+
             {hasNext && (
               <Animated.View
                 style={[
@@ -311,12 +331,12 @@ export default function MealCard({
                     fontSize: 14,
                   }}
                 >
-                  🔄 {labels.skip.toUpperCase()}
+                  {labels.skip.toUpperCase()}
                 </Text>
               </Animated.View>
             )}
 
-            {/* Overlay: IZABERI */}
+
             <Animated.View
               style={[
                 {
@@ -349,7 +369,7 @@ export default function MealCard({
         </GestureDetector>
       </View>
 
-      <View className="flex-row items-center justify-center gap-3 mb-4">
+      <View className="flex-row items-center justify-center gap-3 mb-3">
         <Text className="text-textSecondary text-xs">
           {currentIndex + 1} / {totalCount}
         </Text>
@@ -377,19 +397,21 @@ export default function MealCard({
         <Pressable
           onPress={handleSkipAnimation}
           disabled={!hasNext || nextDisabled}
-          className={`flex-1 rounded-2xl py-4 items-center border flex-row justify-center gap-2 ${
+          className={`flex-1 rounded-2xl py-3 items-center border flex-row justify-center gap-2 ${
             !hasNext || nextDisabled
               ? "bg-surface/40 border-border/40"
               : "bg-surface border-border"
           }`}
         >
-          <Text
-            className={`text-base ${
-              !hasNext || nextDisabled ? "text-textSecondary/40" : "text-text"
-            }`}
-          >
-            🔄
-          </Text>
+          <Ionicons
+            name="swap-horizontal-outline"
+            size={19}
+            color={
+              !hasNext || nextDisabled
+                ? `${palette.textSecondary}66`
+                : palette.text
+            }
+          />
           <Text
             className={`text-sm font-medium ${
               !hasNext || nextDisabled ? "text-textSecondary/40" : "text-text"
@@ -401,9 +423,13 @@ export default function MealCard({
 
         <Pressable
           onPress={handleSelectAnimation}
-          className="flex-1 bg-primary rounded-2xl py-4 items-center flex-row justify-center gap-2"
+          className="flex-1 bg-primary rounded-2xl py-3 items-center flex-row justify-center gap-2"
         >
-          <Text className="text-background text-base">✓</Text>
+          <Ionicons
+            name="checkmark"
+            size={19}
+            color={palette.background}
+          />
           <Text className="text-background text-sm font-bold">
             {labels.select}
           </Text>

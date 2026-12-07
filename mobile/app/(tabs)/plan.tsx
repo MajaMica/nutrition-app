@@ -1,22 +1,25 @@
 import { useState, useEffect, useCallback } from "react";
-import { View, Text, ScrollView, Image, Pressable, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useLanguage } from "../../contexts/LanguageContext";
 import { useProfile } from "../../hooks/useProfile";
 import { calculateDailyCalories } from "../../lib/calories";
 import { apiGetAuth, apiGet } from "../../lib/api";
 import {
-  getWeekDays,
-  isSameDay,
+  isPastDay,
   MealType,
   SelectedMeal,
 } from "../../lib/mealPlan";
 import MealCard from "../../components/MealCard";
+import MealSectionHeader from "../../components/plan/MealSectionHeader";
+import SelectedMealCard from "../../components/plan/SelectedMealCard";
+import PlanCalendar from "../../components/plan/PlanCalendar";
+import PlanSummaryCard from "../../components/plan/PlanSummaryCard";
+import CustomRecipeCard from "../../components/home/CustomRecipeCard";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useMealPlan } from "../../hooks/useMealPlan";
 import { useMealNavigation } from "../../hooks/useMealNavigation";
-import i18n from "../../locales";
 
 type Recipe = {
   id: string;
@@ -31,15 +34,13 @@ type Recipe = {
   fat: number;
 };
 
-const MEAL_TYPES: { id: MealType; labelKey: string; icon: string }[] = [
-  { id: "dorucak", labelKey: "plan.breakfast", icon: "🌅" },
-  { id: "uzina", labelKey: "plan.snack", icon: "🍎" },
-  { id: "rucak", labelKey: "plan.lunch", icon: "🍽️" },
-  { id: "vecera", labelKey: "plan.dinner", icon: "🌙" },
+const MEAL_TYPES: { id: MealType; labelKey: string }[] = [
+  { id: "dorucak", labelKey: "plan.breakfast" },
+  { id: "uzina", labelKey: "plan.snack" },
+  { id: "rucak", labelKey: "plan.lunch" },
+  { id: "vecera", labelKey: "plan.dinner" },
 ];
 
-const DAY_LABELS_SR = ["Pon", "Uto", "Sre", "Čet", "Pet", "Sub", "Ned"];
-const DAY_LABELS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default function PlanScreen() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -86,17 +87,10 @@ export default function PlanScreen() {
   }
 
   const { profile } = useProfile();
-  const { language } = useLanguage();
-  const t = (key: string) => i18n.t(key);
+  const { language, t } = useTranslation();
 
-  const weekDays = getWeekDays();
+  const readOnly = isPastDay(selectedDate);
   const dailyGoal = calculateDailyCalories(profile);
-  const remaining = dailyGoal - (totals?.calories ?? 0);
-  const percentage =
-    dailyGoal > 0
-      ? Math.min(Math.round(((totals?.calories ?? 0) / dailyGoal) * 100), 100)
-      : 0;
-
 
   useEffect(() => {
     resetPositions();
@@ -134,6 +128,7 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
 }
 
   async function handleSelect(mealType: MealType, recipe: Recipe) {
+    if (isPastDay(selectedDate)) return;
     if (userTier === "free" && selectedCount >= 1) {
       router.push("/paywall");
       return;
@@ -152,6 +147,7 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
   }
 
   async function handleRemove(mealType: MealType) {
+    if (isPastDay(selectedDate)) return;
     await updateMeal(mealType, null);
   }
 
@@ -172,13 +168,10 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
     );
   }
 
-  const remainingColor = remaining > 0 ? "text-primary" : "text-red-400";
-  const dayLabels = language === "en" ? DAY_LABELS_EN : DAY_LABELS_SR;
-
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
       <View className="pt-4 pb-2 px-4">
-        <Text className="text-text text-lg font-bold text-center">
+        <Text className="text-text text-2xl font-bold">
           {t("plan.title")}
         </Text>
       </View>
@@ -190,97 +183,27 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
         onContentSizeChange={scrollToTarget}
         onScrollBeginDrag={cancelNavigation}
       >
-        <View className="mb-4">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
-          >
-            {weekDays.map((day, i) => {
-              const isActive = isSameDay(day, selectedDate);
-              const isToday = isSameDay(day, new Date());
-              return (
-                <Pressable
-                  key={i}
-                  onPress={() => {
-                    cancelNavigation();
-                    setSelectedDate(day);
-                  }}
-                  className={`min-w-[56px] px-3 py-3 rounded-2xl items-center border ${
-                    isActive
-                      ? "bg-primary border-primary"
-                      : "bg-surface border-border"
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-bold ${
-                      isActive ? "text-background" : "text-text"
-                    }`}
-                  >
-                    {dayLabels[i]}
-                  </Text>
-                  <Text
-                    className={`text-lg font-bold mt-1 ${
-                      isActive ? "text-background" : "text-text"
-                    }`}
-                  >
-                    {day.getDate()}
-                  </Text>
-                  {isToday && !isActive && (
-                    <View className="w-1.5 h-1.5 rounded-full bg-primary mt-1" />
-                  )}
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+        <PlanCalendar
+          selectedDate={selectedDate}
+          onSelect={(day) => {
+            cancelNavigation();
+            setSelectedDate(day);
+          }}
+        />
 
-        <View className="mx-4 mb-5 bg-surface rounded-3xl p-5 border border-border">
-          <View className="flex-row items-center justify-between mb-4">
-            <View>
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("plan.dailyGoal")}
-              </Text>
-              <Text className="text-text text-2xl font-bold">
-                {totals.calories}{" "}
-                <Text className="text-textSecondary text-base font-normal">
-                  / {dailyGoal} kcal
-                </Text>
-              </Text>
-            </View>
-            <View className="w-14 h-14 rounded-full border-4 border-primary items-center justify-center">
-              <Text className="text-primary text-sm font-bold">
-                {percentage}%
-              </Text>
-            </View>
+        {readOnly && (
+          <View className="mx-4 mb-4 rounded-xl bg-surface border border-border px-4 py-3">
+            <Text className="text-textSecondary text-xs font-medium">
+              {t("plan.historyReadOnly")}
+            </Text>
           </View>
+        )}
 
-          <View className="h-2 bg-background rounded-full overflow-hidden mb-4">
-            <View
-              className="h-2 bg-primary rounded-full"
-              style={{ width: `${percentage}%` }}
-            />
-          </View>
-
-          <View className="flex-row justify-between">
-            <View>
-              <Text className="text-textSecondary text-xs mb-1">
-                {remaining >= 0 ? t("plan.remaining") : t("plan.exceeded")}
-              </Text>
-              <Text className={`text-base font-bold ${remainingColor}`}>
-                {Math.abs(remaining)} kcal
-              </Text>
-            </View>
-            <View className="items-end">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("plan.selected")}
-              </Text>
-              <Text className="text-text text-base font-bold">
-                {selectedCount} / 4
-              </Text>
-            </View>
-          </View>
-        </View>
+        <PlanSummaryCard
+          calories={totals.calories}
+          dailyGoal={dailyGoal}
+          selectedCount={selectedCount}
+        />
 
         {MEAL_TYPES.map((mealType) => {
           const mealRecipes = getRecipesForMeal(mealType.id);
@@ -300,61 +223,26 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
                 )
               }
             >
-              <View className="px-4 pb-3 flex-row items-center gap-2">
-                <Text className="text-2xl">{mealType.icon}</Text>
-                <Text className="text-text text-xl font-bold">
-                  {t(mealType.labelKey)}
-                </Text>
-                {selected && (
-                  <View className="ml-auto bg-primary rounded-full px-3 py-1">
-                    <Text className="text-background text-xs font-bold">
-                      ✓ {t("plan.selected")}
-                    </Text>
-                  </View>
-                )}
-              </View>
+              <MealSectionHeader
+                mealType={mealType.id}
+                labelKey={mealType.labelKey}
+                selected={Boolean(selected)}
+              />
 
               {selected ? (
-                <View className="mx-4 bg-surface border border-primary rounded-3xl p-4">
-                  <View className="flex-row items-center gap-3">
-                    {selected.image ? (
-                      <Image
-                        source={{ uri: selected.image }}
-                        className="w-16 h-16 rounded-2xl"
-                      />
-                    ) : (
-                      <View className="w-16 h-16 rounded-2xl bg-background items-center justify-center">
-                        <Text className="text-3xl">🍽️</Text>
-                      </View>
-                    )}
-                    <Pressable
-                      onPress={() => router.push(`/recipe/${selected.id}`)}
-                      className="flex-1"
-                    >
-                      <Text
-                        className="text-text text-base font-bold mb-1"
-                        numberOfLines={2}
-                      >
-                        {language === "en" && selected.titleEn
-                          ? selected.titleEn
-                          : selected.title}
-                      </Text>
-                      <Text className="text-primary text-sm font-bold">
-                        {Math.round(selected.calories)} kcal
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={() => handleRemove(mealType.id)}
-                      className="w-10 h-10 bg-background rounded-full items-center justify-center"
-                    >
-                      <Text className="text-red-400 text-xl">✗</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              ) : !currentRecipe ? (
-                <View className="mx-4 bg-surface rounded-3xl p-6 items-center border border-border">
+                <SelectedMealCard
+                  meal={selected}
+                  onPress={
+                    selected.id.startsWith("custom_")
+                      ? undefined
+                      : () => router.push(`/recipe/${selected.id}`)
+                  }
+                  onRemove={readOnly ? undefined : () => handleRemove(mealType.id)}
+                />
+              ) : readOnly || !currentRecipe ? (
+                <View className="mx-4 bg-surface rounded-2xl p-4 items-center border border-border">
                   <Text className="text-textSecondary text-sm text-center">
-                    {t("plan.empty")}
+                    {t(readOnly ? "plan.noSavedMeal" : "plan.empty")}
                   </Text>
                 </View>
               ) : (
@@ -383,7 +271,7 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
           );
         })}
 
-        {selectedCount === 4 ? (
+        {readOnly ? null : selectedCount === 4 ? (
           <View className="mx-4 mb-4 bg-primary/10 border border-primary rounded-3xl p-6 items-center">
             <Text className="text-4xl mb-3">🏆</Text>
             <Text className="text-primary text-lg font-bold text-center mb-1">
@@ -394,25 +282,7 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
             </Text>
           </View>
         ) : (
-          <View className="px-4 pt-4 pb-8">
-            <Pressable
-              onPress={() => router.push("/custom-recipe")}
-              className="bg-surface rounded-2xl p-6 border border-primary items-center"
-            >
-              <Text className="text-5xl mb-3">👨‍🍳</Text>
-              <Text className="text-text text-lg font-bold text-center mb-1">
-                {t("home.customRecipeTitle")}
-              </Text>
-              <Text className="text-textSecondary text-sm text-center mb-4">
-                {t("home.customRecipeDesc")}
-              </Text>
-              <View className="bg-primary px-6 py-2.5 rounded-full">
-                <Text className="text-background font-bold text-sm">
-                  {t("home.customRecipeBtn")}
-                </Text>
-              </View>
-            </Pressable>
-          </View>
+          <CustomRecipeCard />
         )}
 
         <View className="h-8" />

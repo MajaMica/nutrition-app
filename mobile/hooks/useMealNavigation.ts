@@ -30,17 +30,38 @@ export function useMealNavigation(
   const scrollRef = useRef<ScrollView>(null);
   const positions = useRef<Partial<Record<MealType, number>>>({});
   const [target, setTarget] = useState<Target | null>(null);
+  const [targetDate, setTargetDate] = useState<Date | null>(null);
 
   useEffect(() => {
-    if (!focused || day !== "today") return;
+    if (!focused || !day) return;
+
+    let date: Date;
+
+    if (day === "today") {
+      date = new Date();
+    } else {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+
+      const [year, month, dayOfMonth] = day.split("-").map(Number);
+      date = new Date(year, month - 1, dayOfMonth);
+
+      if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== dayOfMonth
+      ) return;
+    }
+
+    date.setHours(0, 0, 0, 0);
+    setTargetDate(date);
 
     setTarget(
       mealTypes.find((type) => type === meal) ?? "top"
     );
 
-    if (!isSameDay(selectedDate, new Date())) {
+    if (!isSameDay(selectedDate, date)) {
       positions.current = {};
-      setSelectedDate(new Date());
+      setSelectedDate(date);
     }
 
     router.setParams({
@@ -54,7 +75,8 @@ export function useMealNavigation(
       !focused ||
       !ready ||
       !target ||
-      !isSameDay(selectedDate, new Date()) ||
+      !targetDate ||
+      !isSameDay(selectedDate, targetDate) ||
       !scrollRef.current
     ) return;
 
@@ -69,7 +91,8 @@ export function useMealNavigation(
     });
 
     setTarget(null);
-  }, [focused, ready, target, selectedDate]);
+    setTargetDate(null);
+  }, [focused, ready, target, targetDate, selectedDate]);
 
   useEffect(() => {
     scrollToTarget();
@@ -89,6 +112,7 @@ export function useMealNavigation(
 
   const cancelNavigation = useCallback(() => {
     setTarget(null);
+    setTargetDate(null);
   }, []);
 
   return {

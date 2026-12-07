@@ -1,280 +1,239 @@
 import { useState, useEffect } from "react";
-import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import { useLanguage } from "../../contexts/LanguageContext";
-import i18n from "../../locales";
+import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useTheme } from "../../contexts/ThemeContext";
+import { colors } from "../../theme/tokens";
 import { apiGet } from "../../lib/api";
-
-type Food = {
-  id: string;
-  name: string;
-  nameEn: string | null;
-  icon: string | null;
-  category: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  fiber: number | null;
-  sugar: number | null;
-  salt: number | null;
-  saturatedFat: number | null;
-};
-
-const SERVING_UNITS = [
-  { id: "g", labelKey: "food.gram", multiplier: 1 },
-  { id: "tbsp", labelKey: "food.tbsp", multiplier: 15 },
-  { id: "tsp", labelKey: "food.tsp", multiplier: 5 },
-  { id: "cup", labelKey: "food.cup", multiplier: 240 },
-];
+import { parseFoodAmount } from "../../lib/foodAmount";
+import type { FoodDetail } from "../../types/food";
+import FoodDetailHeader from "../../components/foods/FoodDetailHeader";
+import FoodAmountSelector from "../../components/foods/FoodAmountSelector";
+import FoodNutritionCard from "../../components/foods/FoodNutritionCard";
 
 export default function FoodDetailScreen() {
-  const { id } = useLocalSearchParams();
-  const [food, setFood] = useState<Food | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [amount, setAmount] = useState("100");
-  const [unit, setUnit] = useState("g");
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { t } = useTranslation();
+  const { theme } = useTheme();
+  const palette = colors[theme];
 
-  const { language } = useLanguage();
-  const t = (key: string) => i18n.t(key);
+  const [food, setFood] = useState<FoodDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [amount, setAmount] = useState("100");
+  const [attempt, setAttempt] = useState(0);
+
+  const grams = parseFoodAmount(amount);
 
   useEffect(() => {
-    loadFood();
+    let active = true;
+
+    async function loadFood() {
+      setLoading(true);
+      setError(false);
+      setFood(null);
+
+      try {
+        if (!id) {
+          throw new Error("MISSING_FOOD_ID");
+        }
+
+        const data = await apiGet<FoodDetail>(
+          `/foods/${encodeURIComponent(id)}`
+        );
+
+        if (active) {
+          setFood(data);
+        }
+      } catch {
+        if (active) {
+          setError(true);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadFood();
+
+    return () => {
+      active = false;
+    };
+  }, [id, attempt]);
+
+  useEffect(() => {
+    setAmount("100");
   }, [id]);
 
-  async function loadFood() {
-    try {
-      setLoading(true);
-      const data = await apiGet<Food>(`/foods/${id}`);
-      setFood(data);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
+  function addToMeal() {
+    if (!food || grams === null) return;
+
+    router.push({
+      pathname: "/custom-recipe",
+      params: {
+        foodId: food.id,
+        grams: String(grams),
+      },
+    });
   }
-
-  if (loading) {
-    return (
-      <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#B3FF47" size="large" />
-          <Text className="text-textSecondary text-sm mt-4">
-            {t("common.loading")}
-          </Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (error || !food) {
-    return (
-      <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-        <View className="px-4 pt-2 pb-3 flex-row items-center">
-          <Pressable
-            onPress={() => router.back()}
-            className="w-12 h-12 items-center justify-center"
-          >
-            <Text className="text-text text-2xl">←</Text>
-          </Pressable>
-        </View>
-        <View className="flex-1 items-center justify-center px-6">
-          <Text className="text-4xl mb-3">⚠️</Text>
-          <Text className="text-textSecondary text-base text-center">
-            {error || "Namirnica nije pronađena"}
-          </Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  const displayName =
-    language === "en" && food.nameEn ? food.nameEn : food.name;
-
-  const selectedUnit = SERVING_UNITS.find((u) => u.id === unit)!;
-  const grams = (parseFloat(amount) || 0) * selectedUnit.multiplier;
-  const factor = grams / 100;
-
-  const calc = (value: number | null) =>
-    value != null ? (value * factor).toFixed(1) : "0.0";
-
-  const calcSalt = (value: number | null) =>
-    value != null ? (value * factor).toFixed(2) : "0.00";
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="px-4 pt-2 pb-3 flex-row items-center justify-between">
-        <Pressable
-          onPress={() => router.back()}
-          className="w-12 h-12 items-center justify-center"
-        >
-          <Text className="text-text text-2xl">←</Text>
-        </Pressable>
-        <Text className="text-text text-lg font-bold flex-1 text-center">
-          {t("food.title")}
-        </Text>
-        <View className="w-12 h-12" />
-      </View>
+    <SafeAreaView
+      className="flex-1 bg-background"
+      edges={["top"]}
+    >
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <FoodDetailHeader />
 
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="items-center pt-4 pb-6">
-          <View className="w-24 h-24 bg-surface rounded-3xl items-center justify-center mb-4">
-            <Text className="text-5xl">{food.icon || "🍽️"}</Text>
+        {loading ? (
+          <View className="flex-1 items-center justify-center gap-3">
+            <ActivityIndicator
+              color={palette.primary}
+              size="large"
+            />
+            <Text className="text-textSecondary text-sm">
+              {t("common.loading")}
+            </Text>
           </View>
-          <Text className="text-text text-2xl font-bold mb-1">
-            {displayName}
-          </Text>
-          <Text className="text-textSecondary text-sm">{food.category}</Text>
-        </View>
+        ) : error || !food ? (
+          <View className="flex-1 items-center justify-center px-8 gap-4">
+            <Ionicons
+              name="cloud-offline-outline"
+              size={42}
+              color={palette.textSecondary}
+            />
 
-        <View className="px-4 pb-6">
-          <Text className="text-text text-lg font-bold mb-3">
-            {t("food.amount")}
-          </Text>
+            <Text className="text-text text-base font-semibold text-center">
+              {t("food.loadError")}
+            </Text>
 
-          <View className="flex-row gap-3 mb-3">
-            <View className="flex-1 bg-surface rounded-2xl p-3 border border-border flex-row items-center">
-              <TextInput
+            <Pressable
+              onPress={() => setAttempt((value) => value + 1)}
+              accessibilityRole="button"
+              className="bg-primary/10 border border-primary rounded-xl px-6 py-3"
+            >
+              <Text className="text-primary text-sm font-semibold">
+                {t("foods.retry")}
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <ScrollView
+              className="flex-1"
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ paddingBottom: 16 }}
+            >
+              <View className="px-4 pt-2 pb-6 flex-row items-center gap-4">
+                <View className="w-20 h-20 bg-surface border border-border rounded-3xl items-center justify-center">
+                  {food.icon ? (
+                    <Text className="text-4xl">{food.icon}</Text>
+                  ) : (
+                    <Ionicons
+                      name="nutrition-outline"
+                      size={34}
+                      color={palette.primary}
+                    />
+                  )}
+                </View>
+
+                <FoodIdentity food={food} />
+              </View>
+
+              <FoodAmountSelector
                 value={amount}
-                onChangeText={setAmount}
-                keyboardType="numeric"
-                placeholder="100"
-                placeholderTextColor="#666"
-                className="flex-1 text-text text-xl font-bold text-center"
+                onChange={setAmount}
               />
-            </View>
-          </View>
 
-          <View className="flex-row gap-2">
-            {SERVING_UNITS.map((u) => {
-              const isActive = unit === u.id;
-              return (
+              <FoodNutritionCard
+                food={food}
+                grams={grams}
+              />
+            </ScrollView>
+
+            <SafeAreaView
+              edges={["bottom"]}
+              className="bg-background border-t border-border"
+            >
+              <View className="px-4 py-3">
                 <Pressable
-                  key={u.id}
-                  onPress={() => setUnit(u.id)}
-                  className={`flex-1 py-3 rounded-xl items-center border ${
-                    isActive
-                      ? "bg-primary border-primary"
-                      : "bg-surface border-border"
-                  }`}
+                  onPress={addToMeal}
+                  disabled={grams === null}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: grams === null }}
+                  style={{
+                    minHeight: 48,
+                    borderRadius: 14,
+                    backgroundColor: palette.primary,
+                    opacity: grams === null ? 0.4 : 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                  }}
                 >
+                  <Ionicons
+                    name="add-circle-outline"
+                    size={21}
+                    color={theme === "dark" ? "#0D0D0D" : "#FFFFFF"}
+                  />
+
                   <Text
-                    className={`text-sm font-medium ${
-                      isActive ? "text-background" : "text-text"
-                    }`}
+                    style={{
+                      color: theme === "dark" ? "#0D0D0D" : "#FFFFFF",
+                      fontSize: 14,
+                      fontWeight: "700",
+                    }}
                   >
-                    {t(u.labelKey)}
+                    {t("food.addToMeal")}
                   </Text>
                 </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
-        <View className="px-4 pb-6">
-          <Text className="text-text text-lg font-bold mb-3">
-            {t("food.nutrition")}
-          </Text>
-
-          <View className="bg-surface rounded-2xl p-5 border border-border mb-3">
-            <Text className="text-textSecondary text-sm mb-2">
-              {t("food.calories")} ({grams.toFixed(0)}g)
-            </Text>
-            <Text className="text-primary text-4xl font-bold">
-              {calc(food.calories)}
-            </Text>
-            <Text className="text-textSecondary text-xs mt-1">kcal</Text>
-          </View>
-
-          <View className="flex-row gap-3 mb-3">
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("food.protein")}
-              </Text>
-              <Text className="text-text text-xl font-bold">
-                {calc(food.protein)}g
-              </Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("food.carbs")}
-              </Text>
-              <Text className="text-text text-xl font-bold">
-                {calc(food.carbs)}g
-              </Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("food.fat")}
-              </Text>
-              <Text className="text-text text-xl font-bold">
-                {calc(food.fat)}g
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row gap-3 mb-3">
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("food.fiber")}
-              </Text>
-              <Text className="text-text text-base font-bold">
-                {calc(food.fiber)}g
-              </Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("food.sugar")}
-              </Text>
-              <Text className="text-text text-base font-bold">
-                {calc(food.sugar)}g
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row gap-3">
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("food.salt")}
-              </Text>
-              <Text className="text-text text-base font-bold">
-                {calcSalt(food.salt)}g
-              </Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1" numberOfLines={1}>
-                {t("food.saturatedFat")}
-              </Text>
-              <Text className="text-text text-base font-bold">
-                {calc(food.saturatedFat)}g
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <View className="h-4" />
-      </ScrollView>
-
-          <SafeAreaView edges={["bottom"]} className="bg-background border-t border-border">
-        <View className="px-4 py-3">
-          <Pressable
-            onPress={() => {
-              const gramsAmount = (parseFloat(amount) || 0) * selectedUnit.multiplier;
-              router.push({
-                pathname: "/custom-recipe",
-                params: { foodId: food.id, grams: gramsAmount }
-              });
-            }}
-            className="bg-primary py-4 rounded-2xl items-center"
-          >
-            <Text className="text-background text-base font-bold">
-              {t("food.addToMeal")}
-            </Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+              </View>
+            </SafeAreaView>
+          </>
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+function FoodIdentity({ food }: { food: FoodDetail }) {
+  const { t, language } = useTranslation();
+
+  const name =
+    language === "en" && food.nameEn
+      ? food.nameEn
+      : food.name;
+
+  return (
+    <View className="flex-1 gap-1.5">
+      <Text className="text-primary text-xs font-semibold uppercase">
+        {t(`foods.${food.category}`)}
+      </Text>
+
+      <Text className="text-text text-2xl font-bold">
+        {name}
+      </Text>
+
+      <Text className="text-textSecondary text-xs">
+        {t("foods.subtitle")}
+      </Text>
+    </View>
   );
 }

@@ -1,49 +1,66 @@
-import { View, Text, Pressable } from "react-native";
+import { View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../contexts/ThemeContext";
-import i18n from "../../locales";
+import { useTranslation } from "../../hooks/useTranslation";
+import { colors } from "../../theme/tokens";
+import AccountHeader from "../../components/account/AccountHeader";
+import SettingsOption from "../../components/account/SettingsOption";
+import ThemePreview from "../../components/account/ThemePreview";
+
+const OPTIONS = [
+  {
+    value: "dark",
+    labelKey: "theme.dark",
+    descriptionKey: "theme.darkDescription",
+    icon: "moon-outline",
+  },
+  {
+    value: "light",
+    labelKey: "theme.light",
+    descriptionKey: "theme.lightDescription",
+    icon: "sunny-outline",
+  },
+] as const;
 
 export default function ThemeScreen() {
   const { theme, setTheme } = useTheme();
-  const t = (key: string) => i18n.t(key);
-
-  const OPTIONS: { value: "dark" | "light"; label: string; icon: string }[] = [
-    { value: "dark", label: t("theme.dark"), icon: "🌙" },
-    { value: "light", label: t("theme.light"), icon: "☀️" },
-  ];
+  const { t } = useTranslation();
+  const palette = colors[theme];
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="px-4 pt-4 pb-3 flex-row items-center">
-        <Pressable
-          onPress={() => router.back()}
-          className="w-12 h-12 items-center justify-center"
-        >
-          <Text className="text-text text-2xl">←</Text>
-        </Pressable>
-        <Text className="text-text text-lg font-bold flex-1 text-center mr-12">
-          {t("theme.title")}
-        </Text>
-      </View>
+      <AccountHeader title={t("theme.title")} />
 
-      <View className="px-4 pt-4">
-        {OPTIONS.map((opt) => (
-          <Pressable
-            key={opt.value}
-            onPress={() => setTheme(opt.value)}
-            className="px-4 py-4 flex-row items-center justify-between bg-surface rounded-2xl border border-border mb-3"
-          >
-            <View className="flex-row items-center gap-3">
-              <Text className="text-2xl">{opt.icon}</Text>
-              <Text className="text-text text-base">{opt.label}</Text>
-            </View>
-            {theme === opt.value && (
-              <Text className="text-primary text-xl">✓</Text>
-            )}
-          </Pressable>
-        ))}
-      </View>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+      >
+        <Text className="text-textSecondary text-sm leading-6 mb-5">
+          {t("theme.description")}
+        </Text>
+
+        <View className="gap-4">
+          {OPTIONS.map((option) => (
+            <SettingsOption
+              key={option.value}
+              label={t(option.labelKey)}
+              description={t(option.descriptionKey)}
+              selected={theme === option.value}
+              onPress={() => setTheme(option.value)}
+              leading={
+                <Ionicons
+                  name={option.icon}
+                  size={23}
+                  color={palette.primary}
+                />
+              }
+              preview={<ThemePreview mode={option.value} />}
+            />
+          ))}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

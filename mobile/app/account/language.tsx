@@ -1,55 +1,76 @@
-import { View, Text, Pressable } from "react-native";
+import { View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useTheme } from "../../contexts/ThemeContext";
+import { colors } from "../../theme/tokens";
+import AccountHeader from "../../components/account/AccountHeader";
+import SettingsOption from "../../components/account/SettingsOption";
 
 const LANGUAGES = [
-  { id: "sr", label: "Srpski", sublabel: "Serbian", flag: "🇷🇸" },
-  { id: "en", label: "English", sublabel: "Engleski", flag: "🇬🇧" },
+  {
+    id: "sr",
+    code: "SR",
+    label: "Srpski",
+    description: "Serbian",
+  },
+  {
+    id: "en",
+    code: "EN",
+    label: "English",
+    description: "Engleski",
+  },
 ] as const;
 
 export default function LanguageScreen() {
   const { language, setLanguage } = useLanguage();
+  const { t } = useTranslation();
+  const { theme } = useTheme();
+  const palette = colors[theme];
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="px-4 pt-2 pb-3 flex-row items-center">
-        <Pressable
-          onPress={() => router.back()}
-          className="w-12 h-12 items-center justify-center"
-        >
-          <Text className="text-text text-2xl">←</Text>
-        </Pressable>
-        <Text className="text-text text-lg font-bold flex-1 text-center mr-12">
-          Jezik / Language
-        </Text>
-      </View>
+      <AccountHeader title={t("profile.language")} />
 
-      <View className="px-4 py-6 gap-3">
-        {LANGUAGES.map((lang) => {
-          const isActive = language === lang.id;
-          return (
-            <Pressable
-              key={lang.id}
-              onPress={() => setLanguage(lang.id)}
-              className={`flex-row items-center p-5 rounded-2xl border ${
-                isActive ? "bg-surface border-primary" : "bg-surface border-border"
-              }`}
-            >
-              <Text className="text-3xl mr-4">{lang.flag}</Text>
-              <View className="flex-1">
-                <Text className="text-text text-lg font-semibold">{lang.label}</Text>
-                <Text className="text-textSecondary text-sm">{lang.sublabel}</Text>
-              </View>
-              {isActive && (
-                <View className="w-7 h-7 rounded-full bg-primary items-center justify-center">
-                  <Text className="text-background text-sm font-bold">✓</Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </View>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+      >
+        <Text className="text-textSecondary text-sm leading-6 mb-5">
+          {t("profile.languageDescription")}
+        </Text>
+
+        <View className="gap-3">
+          {LANGUAGES.map((option) => (
+            <SettingsOption
+              key={option.id}
+              label={option.label}
+              description={option.description}
+              selected={language === option.id}
+              onPress={() => setLanguage(option.id)}
+              leading={
+                <Text className="text-primary text-base font-bold">
+                  {option.code}
+                </Text>
+              }
+            />
+          ))}
+        </View>
+
+        <View className="flex-row items-start gap-2 mt-5 px-1">
+          <Ionicons
+            name="information-circle-outline"
+            size={19}
+            color={palette.primary}
+          />
+
+          <Text className="flex-1 text-textSecondary text-xs leading-5">
+            {t("profile.languageHint")}
+          </Text>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

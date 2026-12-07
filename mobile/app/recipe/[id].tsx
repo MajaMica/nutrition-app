@@ -1,12 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { View, Text, ScrollView, Image, Pressable, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useLanguage } from "../../contexts/LanguageContext";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useTheme } from "../../contexts/ThemeContext";
+import { colors } from "../../theme/tokens";
+import { Ionicons } from "@expo/vector-icons";
+import RecipeDetailHeader from "../../components/recipes/RecipeDetailHeader";
+import RecipeNutritionCard from "../../components/recipes/RecipeNutritionCard";
+import RecipeIngredients from "../../components/recipes/RecipeIngredients";
+import RecipeInstructions from "../../components/recipes/RecipeInstructions";
+import RecipeActionBar from "../../components/recipes/RecipeActionBar";
 import { apiGet } from "../../lib/api";
-import { setMeal, MealType, getWeekDays, isSameDay } from "../../lib/mealPlan";
-import i18n from "../../locales";
+import { setMeal, loadPlan, type MealType } from "../../lib/mealPlan";
+import { openPlannedMeal } from "../../lib/mealNavigation";
+import AddToPlanSheet from "../../components/plan/AddToPlanSheet";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 
 type Food = {
   id: string;
@@ -75,16 +85,6 @@ const DIFFICULTY_KEYS: Record<string, string> = {
   tesko: "recipe.difficultyHard",
 };
 
-const PLAN_MEAL_TYPES: { id: MealType; labelKey: string; icon: string }[] = [
-  { id: "dorucak", labelKey: "plan.breakfast", icon: "🌅" },
-  { id: "uzina", labelKey: "plan.snack", icon: "🍎" },
-  { id: "rucak", labelKey: "plan.lunch", icon: "🍽️" },
-  { id: "vecera", labelKey: "plan.dinner", icon: "🌙" },
-];
-
-const DAY_LABELS_SR = ["Pon", "Uto", "Sre", "Čet", "Pet", "Sub", "Ned"];
-const DAY_LABELS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 function isValidImageUrl(url: string | null): boolean {
   if (!url) return false;
   return url.startsWith("http://") || url.startsWith("https://");
@@ -95,7 +95,6 @@ export default function RecipeDetailScreen() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [checked, setChecked] = useState<string[]>([]);
   const [servings, setServings] = useState(1);
 
   const [isFavorite, setIsFavorite] = useState(false);
@@ -103,12 +102,14 @@ export default function RecipeDetailScreen() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedMealType, setSelectedMealType] = useState<MealType>("rucak");
   const [addedMessage, setAddedMessage] = useState<string | null>(null);
+  const [overwriteWarningVisible, setOverwriteWarningVisible] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const savingRef = useRef(false);
 
-  const { language } = useLanguage();
-  const t = (key: string) => i18n.t(key);
+  const { language, t } = useTranslation();
+  const { theme } = useTheme();
+  const palette = colors[theme];
   
-  const weekDays = getWeekDays();
-  const dayLabels = language === "en" ? DAY_LABELS_EN : DAY_LABELS_SR;
 
   useEffect(() => {
     loadRecipe();
@@ -161,25 +162,69 @@ export default function RecipeDetailScreen() {
   }
 
   async function handleAddToPlan() {
+    if (!recipe || savingRef.current) return;
+
+    savingRef.current = true;
+
+    try {
+      const currentPlan = await loadPlan(selectedDate, true);
+
+      if (currentPlan[selectedMealType]) {
+        setOverwriteWarningVisible(true);
+        return;
+      }
+
+      await persistMeal();
+    } catch {
+      setModalVisible(false);
+      setSaveError(true);
+    } finally {
+      savingRef.current = false;
+    }
+  }
+
+  async function persistMeal() {
     if (!recipe) return;
-    
+
+    const ratio = servings / (recipe.servings || 1);
+
     const meal = {
       id: recipe.id,
       title: recipe.title,
       titleEn: recipe.titleEn,
       image: recipe.image,
-      calories: recipe.calories,
-      protein: recipe.protein,
-      carbs: recipe.carbs,
-      fat: recipe.fat,
+      servings,
+      calories: recipe.calories * ratio,
+      protein: recipe.protein * ratio,
+      carbs: recipe.carbs * ratio,
+      fat: recipe.fat * ratio,
     };
-    
-    await setMeal(selectedMealType, meal, selectedDate);
-    
-    const mealLabelKey = PLAN_MEAL_TYPES.find(m => m.id === selectedMealType)?.labelKey || "";
-    setAddedMessage(`${t("recipe.addedFor")} ${t(mealLabelKey)}`);
-    
+
+    await setMeal(selectedMealType, meal, selectedDate, true);
+
+    setAddedMessage(
+      `${t("recipe.addedFor")} ${t(MEAL_TYPE_KEYS[selectedMealType])}`
+    );
+
     setModalVisible(false);
+    setOverwriteWarningVisible(false);
+    openPlannedMeal(selectedDate, selectedMealType);
+  }
+
+  async function confirmOverwrite() {
+    if (savingRef.current) return;
+
+    savingRef.current = true;
+
+    try {
+      await persistMeal();
+    } catch {
+      setOverwriteWarningVisible(false);
+      setModalVisible(false);
+      setSaveError(true);
+    } finally {
+      savingRef.current = false;
+    }
   }
 
   function getMealTypeLabel(mealType: string): string {
@@ -192,19 +237,11 @@ export default function RecipeDetailScreen() {
     return key ? t(key) : difficulty;
   }
 
-  const toggle = (ingredientId: string) => {
-    setChecked((prev) =>
-      prev.includes(ingredientId)
-        ? prev.filter((x) => x !== ingredientId)
-        : [...prev, ingredientId]
-    );
-  };
-
   if (loading) {
     return (
       <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#B3FF47" size="large" />
+          <ActivityIndicator color={palette.primary} size="large" />
           <Text className="text-textSecondary text-sm mt-4">
             {t("common.loading")}
           </Text>
@@ -218,14 +255,14 @@ export default function RecipeDetailScreen() {
       <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
         <View className="px-4 pt-2 pb-3 flex-row items-center">
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => router.canGoBack() ? router.back() : router.replace("/recipes")}
             className="w-12 h-12 items-center justify-center"
           >
-            <Text className="text-text text-2xl">←</Text>
+            <Ionicons name="arrow-back-outline" size={22} color={palette.text} />
           </Pressable>
         </View>
         <View className="flex-1 items-center justify-center px-6">
-          <Text className="text-4xl mb-3">⚠️</Text>
+          <Ionicons name="alert-circle-outline" size={36} color={palette.textSecondary} />
           <Text className="text-textSecondary text-base text-center">
             {error || t("recipe.notFound")}
           </Text>
@@ -239,10 +276,10 @@ export default function RecipeDetailScreen() {
   const totalProtein = recipe.protein * servingsRatio;
   const totalCarbs = recipe.carbs * servingsRatio;
   const totalFat = recipe.fat * servingsRatio;
-  const totalFiber = (recipe.fiber || 0) * servingsRatio;
-  const totalSalt = (recipe.salt || 0) * servingsRatio;
-  const totalSaturatedFat = (recipe.saturatedFat || 0) * servingsRatio;
-  const totalSugar = (recipe.sugar || 0) * servingsRatio;
+  const totalFiber = recipe.fiber == null ? null : recipe.fiber * servingsRatio;
+  const totalSalt = recipe.salt == null ? null : recipe.salt * servingsRatio;
+  const totalSaturatedFat = recipe.saturatedFat == null ? null : recipe.saturatedFat * servingsRatio;
+  const totalSugar = recipe.sugar == null ? null : recipe.sugar * servingsRatio;
 
   const displayTitle =
     language === "en" && recipe.titleEn ? recipe.titleEn : recipe.title;
@@ -251,37 +288,35 @@ export default function RecipeDetailScreen() {
       ? recipe.descriptionEn
       : recipe.description;
 
-  const activeMealLabel = t(PLAN_MEAL_TYPES.find(m => m.id === selectedMealType)?.labelKey || "");
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="px-4 pt-2 pb-3 flex-row items-center justify-between">
-        <Pressable
-          onPress={() => router.back()}
-          className="w-12 h-12 items-center justify-center"
-        >
-          <Text className="text-text text-2xl">←</Text>
-        </Pressable>
-        <Pressable
-          onPress={toggleFavorite}
-          className="w-12 h-12 items-center justify-center"
-        >
-          <Text className="text-text text-xl">{isFavorite ? "❤️" : "🤍"}</Text>
-        </Pressable>
-      </View>
+      <RecipeDetailHeader
+        isFavorite={isFavorite}
+        onToggleFavorite={toggleFavorite}
+      />
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {isValidImageUrl(recipe.image) ? (
-          <Image
-            source={{ uri: recipe.image! }}
-            className="w-full h-80"
-            resizeMode="cover"
-          />
-        ) : (
-          <View className="w-full h-80 bg-surface items-center justify-center">
-            <Text className="text-6xl">🍽️</Text>
-          </View>
-        )}
+        <View
+          className="mx-4 rounded-2xl overflow-hidden bg-surface"
+          style={{ aspectRatio: 4 / 3 }}
+        >
+          {recipe.image && isValidImageUrl(recipe.image) ? (
+            <Image
+              source={{ uri: recipe.image }}
+              style={{ width: "100%", height: "100%" }}
+              resizeMode="cover"
+            />
+          ) : (
+            <View className="flex-1 items-center justify-center">
+              <Ionicons
+                name="restaurant-outline"
+                size={48}
+                color={palette.textSecondary}
+              />
+            </View>
+          )}
+        </View>
 
         <View className="px-4 pt-5 pb-3">
           <View className="flex-row items-center justify-between">
@@ -289,7 +324,7 @@ export default function RecipeDetailScreen() {
               {displayTitle}
             </Text>
             {recipe.isPremium && (
-              <Text className="text-primary text-2xl">⭐</Text>
+              <Ionicons name="star" size={20} color={palette.primary} />
             )}
           </View>
         </View>
@@ -331,314 +366,75 @@ export default function RecipeDetailScreen() {
           )}
         </View>
 
-        <View className="px-4 pt-5 pb-3 flex-row items-center justify-between">
-          <Text className="text-text text-2xl font-bold">
-            {t("recipe.ingredients")}
-          </Text>
-          <View className="flex-row items-center gap-3 bg-surface rounded-full border border-border px-3 py-1">
-            <Pressable
-              onPress={() => setServings((s) => Math.max(1, s - 1))}
-              className="w-7 h-7 items-center justify-center"
-            >
-              <Text className="text-text text-lg">−</Text>
-            </Pressable>
-            <Text className="text-text text-sm font-bold">
-              {servings}{" "}
-              {servings === 1
-                ? t("recipe.serving")
-                : t("recipe.servings")}
-            </Text>
-            <Pressable
-              onPress={() => setServings((s) => s + 1)}
-              className="w-7 h-7 items-center justify-center"
-            >
-              <Text className="text-text text-lg">+</Text>
-            </Pressable>
-          </View>
-        </View>
+        <RecipeNutritionCard
+          values={{
+            calories: totalCalories,
+            protein: totalProtein,
+            carbs: totalCarbs,
+            fat: totalFat,
+            fiber: totalFiber,
+            sugar: totalSugar,
+            salt: totalSalt,
+            saturatedFat: totalSaturatedFat,
+          }}
+          servings={servings}
+          onServingsChange={(value) => {
+            setServings(value);
+            setAddedMessage(null);
+          }}
+        />
 
-        <View className="px-4">
-          {recipe.ingredients.map((ing) => {
-            const isChecked = checked.includes(ing.id);
-            const scaledAmount = ing.amount * servingsRatio;
-            return (
-              <Pressable
-                key={ing.id}
-                onPress={() => toggle(ing.id)}
-                className="py-3 flex-row items-center gap-3"
-              >
-                <View
-                  className={`w-5 h-5 rounded border-2 items-center justify-center ${
-                    isChecked
-                      ? "bg-primary border-primary"
-                      : "border-border"
-                  }`}
-                >
-                  {isChecked && (
-                    <Text className="text-background text-xs font-bold">✓</Text>
-                  )}
-                </View>
-                <Text className="text-xl">{ing.food.icon || "🍽️"}</Text>
-                <Text
-                  className={`flex-1 text-base ${
-                    isChecked
-                      ? "text-textSecondary line-through"
-                      : "text-text"
-                  }`}
-                >
-                  {language === "en" && ing.food.nameEn
-                    ? ing.food.nameEn
-                    : ing.food.name}
-                </Text>
-                <Text className="text-textSecondary text-sm">
-                  {Math.round(scaledAmount * 10) / 10} {ing.unit}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <RecipeIngredients
+          ingredients={recipe.ingredients}
+          servingsRatio={servingsRatio}
+        />
 
-        {recipe.steps && recipe.steps.length > 0 && (
-          <>
-            <View className="px-4 pt-5 pb-3">
-              <Text className="text-text text-2xl font-bold">
-                {t("recipe.instructions")}
-              </Text>
-            </View>
-
-            <View className="px-4">
-              {recipe.steps.map((step, index) => (
-                <View key={step.id} className="flex-row gap-3 mb-4">
-                  <View className="w-7 h-7 rounded-full bg-surface border border-border items-center justify-center">
-                    <Text className="text-primary text-sm font-bold">
-                      {index + 1}
-                    </Text>
-                  </View>
-                  <Text className="flex-1 text-text text-base leading-6">
-                    {language === "en" && step.textEn ? step.textEn : step.text}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          </>
-        )}
-
-        <View className="px-4 pt-5 pb-3">
-          <Text className="text-text text-2xl font-bold">
-            {t("recipe.nutrition")}
-          </Text>
-          <Text className="text-textSecondary text-xs mt-1">
-            {t("recipe.for")} {servings}{" "}
-            {servings === 1 ? t("recipe.serving") : t("recipe.servings")}
-          </Text>
-        </View>
-
-        <View className="px-4 pb-6">
-          <View className="flex-row gap-3 mb-3">
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("recipe.calories")}
-              </Text>
-              <Text className="text-primary text-xl font-bold">
-                {Math.round(totalCalories)}
-              </Text>
-              <Text className="text-textSecondary text-xs">kcal</Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("recipe.protein")}
-              </Text>
-              <Text className="text-text text-xl font-bold">
-                {Math.round(totalProtein * 10) / 10}g
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row gap-3 mb-3">
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("recipe.fat")}
-              </Text>
-              <Text className="text-text text-xl font-bold">
-                {Math.round(totalFat * 10) / 10}g
-              </Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("recipe.carbs")}
-              </Text>
-              <Text className="text-text text-xl font-bold">
-                {Math.round(totalCarbs * 10) / 10}g
-              </Text>
-            </View>
-          </View>
-          <View className="flex-row gap-3 mb-3">
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("recipe.fiber")}
-              </Text>
-              <Text className="text-text text-lg font-bold">
-                {Math.round(totalFiber * 10) / 10}g
-              </Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1">
-                {t("recipe.sugar")}
-              </Text>
-              <Text className="text-text text-lg font-bold">
-                {Math.round(totalSugar * 10) / 10}g
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row gap-3">
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1" numberOfLines={1}>
-                {t("recipe.salt")}
-              </Text>
-              <Text className="text-text text-lg font-bold">
-                {Math.round(totalSalt * 100) / 100}g
-              </Text>
-            </View>
-            <View className="flex-1 bg-surface rounded-2xl p-4 border border-border">
-              <Text className="text-textSecondary text-xs mb-1" numberOfLines={1}>
-                {t("recipe.saturatedFat")}
-              </Text>
-              <Text className="text-text text-lg font-bold">
-                {Math.round(totalSaturatedFat * 10) / 10}g
-              </Text>
-            </View>
-          </View>
-        </View>
+        <RecipeInstructions steps={recipe.steps ?? []} />
 
         <View className="h-4" />
       </ScrollView>
 
-      <SafeAreaView edges={["bottom"]} className="bg-background border-t border-border">
-        <View className="px-4 py-3">
-          <Pressable
-            onPress={() => setModalVisible(true)}
-            className={`py-4 rounded-full items-center border ${
-              addedMessage 
-                ? "bg-surface border-primary" 
-                : "bg-primary border-primary"
-            }`}
-          >
-            <Text className={`text-base font-bold ${addedMessage ? "text-primary" : "text-background"}`}>
-              {addedMessage ? `✓ ${addedMessage}` : t("recipe.addToPlan")}
-            </Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+      <RecipeActionBar
+        addedMessage={addedMessage}
+        onAdd={() => {
+          setAddedMessage(null);
+          setModalVisible(true);
+        }}
+      />
 
-      {modalVisible && (
-        <View 
-          className="absolute inset-0 z-50 flex-1 justify-end" 
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-        >
-          <Pressable 
-            className="absolute inset-0" 
-            onPress={() => setModalVisible(false)} 
-          />
-          
-          <View className="bg-surface rounded-t-3xl border-t border-border">
-            <SafeAreaView edges={["bottom"]}>
-              <View className="px-6 pb-6 pt-4">
-                <View className="w-12 h-1.5 rounded-full bg-border self-center mb-4" />
-                
-                <View className="flex-row justify-between items-center mb-6">
-                  <Text className="text-text text-xl font-bold">
-                    {t("recipe.addToPlan")}
-                  </Text>
-                  <Pressable
-                    onPress={() => setModalVisible(false)}
-                    className="w-8 h-8 bg-background rounded-full items-center justify-center border border-border"
-                  >
-                    <Text className="text-textSecondary text-lg">✕</Text>
-                  </Pressable>
-                </View>
+      <AddToPlanSheet
+        visible={modalVisible && !overwriteWarningVisible}
+        selectedDate={selectedDate}
+        selectedMealType={selectedMealType}
+        onDateChange={setSelectedDate}
+        onMealChange={setSelectedMealType}
+        onClose={() => setModalVisible(false)}
+        onConfirm={handleAddToPlan}
+      />
 
-                <Text className="text-textSecondary text-sm font-bold mb-3">
-                  {t("recipe.selectDay")}
-                </Text>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 8, marginBottom: 24, paddingRight: 24 }}
-                >
-                  {weekDays.map((day, i) => {
-                    const isActive = isSameDay(day, selectedDate);
-                    return (
-                      <Pressable
-                        key={i}
-                        onPress={() => setSelectedDate(day)}
-                        className={`min-w-[56px] px-3 py-3 rounded-2xl items-center border ${
-                          isActive
-                            ? "bg-primary border-primary"
-                            : "bg-background border-border"
-                        }`}
-                      >
-                        <Text
-                          className={`text-xs font-bold ${
-                            isActive ? "text-background" : "text-text"
-                          }`}
-                        >
-                          {dayLabels[i]}
-                        </Text>
-                        <Text
-                          className={`text-lg font-bold mt-1 ${
-                            isActive ? "text-background" : "text-text"
-                          }`}
-                        >
-                          {day.getDate()}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
+      <ConfirmDialog
+        visible={overwriteWarningVisible}
+        title={t("plan.overwriteTitle")}
+        description={t("plan.overwriteDesc")}
+        confirmLabel={t("plan.overwriteBtn")}
+        cancelLabel={t("common.cancel")}
+        variant="warning"
+        onConfirm={confirmOverwrite}
+        onCancel={() => setOverwriteWarningVisible(false)}
+      />
 
-                <Text className="text-textSecondary text-sm font-bold mb-3">
-                  {t("recipe.selectMeal")}
-                </Text>
-                <View className="flex-row flex-wrap gap-2 mb-8">
-                  {PLAN_MEAL_TYPES.map((m) => {
-                    const isActive = selectedMealType === m.id;
-                    return (
-                      <Pressable
-                        key={m.id}
-                        onPress={() => setSelectedMealType(m.id)}
-                        className={`flex-1 min-w-[45%] flex-row items-center gap-2 px-4 py-3 rounded-xl border ${
-                          isActive
-                            ? "bg-primary/20 border-primary"
-                            : "bg-background border-border"
-                        }`}
-                      >
-                        <Text className="text-lg">{m.icon}</Text>
-                        <Text
-                          className={`text-sm font-bold ${
-                            isActive ? "text-primary" : "text-text"
-                          }`}
-                        >
-                          {t(m.labelKey)}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                <Pressable
-                  onPress={handleAddToPlan}
-                  className="bg-primary py-4 rounded-xl items-center flex-row justify-center gap-2"
-                >
-                  <Text className="text-background text-base font-bold">
-                    {t("recipe.confirm")} ({activeMealLabel})
-                  </Text>
-                </Pressable>
-              </View>
-            </SafeAreaView>
-          </View>
-        </View>
-      )}
+      <ConfirmDialog
+        visible={saveError}
+        title={t("recipe.saveErrorTitle")}
+        description={t("recipe.saveErrorDesc")}
+        confirmLabel={t("recipes.retry")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={() => {
+          setSaveError(false);
+          setModalVisible(true);
+        }}
+        onCancel={() => setSaveError(false)}
+      />
     </SafeAreaView>
   );
 }

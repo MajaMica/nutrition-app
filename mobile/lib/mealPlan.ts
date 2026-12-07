@@ -7,6 +7,7 @@ export type SelectedMeal = {
   title: string;
   titleEn: string | null;
   image: string | null;
+  servings?: number;
   calories: number;
   protein: number;
   carbs: number;
@@ -59,39 +60,92 @@ export function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
-export async function loadPlan(date: Date = new Date()): Promise<DailyPlan> {
+export function isPastDay(date: Date): boolean {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const target = new Date(date);
+  target.setHours(0, 0, 0, 0);
+
+  return target.getTime() < today.getTime();
+}
+
+export function getPlanningDays(): Date[] {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() + index);
+    return date;
+  });
+}
+
+function assertEditableDate(date: Date): void {
+  if (!Number.isFinite(date.getTime())) {
+    throw new Error("INVALID_PLAN_DATE");
+  }
+
+  if (isPastDay(date)) {
+    throw new Error("PAST_PLAN_READ_ONLY");
+  }
+}
+
+export async function loadPlan(
+  date: Date = new Date(),
+  strict = false
+): Promise<DailyPlan> {
   try {
     const raw = await AsyncStorage.getItem(getDateKey(date));
-    if (!raw) return EMPTY_PLAN;
+
+    if (!raw) return { ...EMPTY_PLAN };
+
     return { ...EMPTY_PLAN, ...JSON.parse(raw) };
-  } catch {
-    return EMPTY_PLAN;
+  } catch (error) {
+    if (strict) throw error;
+
+    return { ...EMPTY_PLAN };
   }
 }
 
 export async function savePlan(
   plan: DailyPlan,
-  date: Date = new Date()
+  date: Date = new Date(),
+  strict = false
 ): Promise<void> {
+  assertEditableDate(date);
+
   try {
-    await AsyncStorage.setItem(getDateKey(date), JSON.stringify(plan));
-  } catch (e) {
-    console.error("savePlan error:", e);
+    await AsyncStorage.setItem(
+      getDateKey(date),
+      JSON.stringify(plan)
+    );
+  } catch (error) {
+    if (strict) throw error;
+
+    console.error("savePlan error:", error);
   }
 }
 
 export async function setMeal(
   mealType: MealType,
   meal: SelectedMeal | null,
-  date: Date = new Date()
+  date: Date = new Date(),
+  strict = false
 ): Promise<DailyPlan> {
-  const current = await loadPlan(date);
+  assertEditableDate(date);
+
+  const current = await loadPlan(date, strict);
   const updated = { ...current, [mealType]: meal };
-  await savePlan(updated, date);
+
+  await savePlan(updated, date, strict);
+
   return updated;
 }
 
 export async function clearPlan(date: Date): Promise<void> {
+  assertEditableDate(date);
+
   await AsyncStorage.removeItem(getDateKey(date));
 }
 
@@ -121,4 +175,37 @@ export function countSelected(plan: DailyPlan): number {
   return (["dorucak", "uzina", "rucak", "vecera"] as MealType[]).filter(
     (k) => plan[k] !== null
   ).length;
+}
+export function getPlanCalendarDays(selectedDate: Date): Date[] {
+  const planningDays = getPlanningDays();
+
+  if (!isPastDay(selectedDate)) {
+    return planningDays;
+  }
+
+  const today = planningDays[0];
+
+  const todayUtc = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const selectedUtc = Date.UTC(
+    selectedDate.getFullYear(),
+    selectedDate.getMonth(),
+    selectedDate.getDate()
+  );
+
+  const difference = Math.round(
+    (todayUtc - selectedUtc) / 86400000
+  );
+
+  const offset = Math.ceil(difference / 7) * 7;
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - offset + index);
+    return date;
+  });
 }

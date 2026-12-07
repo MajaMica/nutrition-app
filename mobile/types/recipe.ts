@@ -6,6 +6,7 @@ export type Recipe = {
   descriptionEn: string | null;
   image: string | null;
   mealType: string;
+  mealTypes?: string[];
   calories: number;
   isPremium: boolean;
 };

@@ -1,15 +1,14 @@
 import { View, Text, Image, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useLanguage } from "../../contexts/LanguageContext";
-import i18n from "../../locales";
+import { useTranslation } from "../../hooks/useTranslation";
 import type { Recipe } from "../../types/recipe";
 
 export const COMPACT_RECIPE_WIDTH = 170;
 
 type Props = {
   recipe: Recipe;
-  variant?: "compact" | "full";
+  variant?: "compact" | "full" | "grid";
 };
 
 const mealTypeKeys: Record<string, string> = {
@@ -27,8 +26,9 @@ export default function RecipeCard({
   recipe,
   variant = "full",
 }: Props) {
-  const { language } = useLanguage();
+  const { language, t } = useTranslation();
   const compact = variant === "compact";
+  const grid = variant === "grid";
 
   const title =
     language === "en" && recipe.titleEn
@@ -42,7 +42,7 @@ export default function RecipeCard({
 
   const mealKey = mealTypeKeys[recipe.mealType?.toLowerCase()];
   const mealLabel = mealKey
-    ? i18n.t(mealKey)
+    ? t(mealKey)
     : recipe.mealType;
 
   return (
@@ -54,7 +54,9 @@ export default function RecipeCard({
       className={
         compact
           ? "gap-2"
-          : "bg-surface rounded-2xl mb-4 border border-border overflow-hidden"
+          : grid
+            ? "bg-surface rounded-2xl border border-border overflow-hidden"
+            : "bg-surface rounded-2xl mb-4 border border-border overflow-hidden"
       }
     >
       <View
@@ -65,7 +67,8 @@ export default function RecipeCard({
         }
         style={{
           width: "100%",
-          height: compact ? 213 : 192,
+          height: compact ? 213 : grid ? undefined : 192,
+          aspectRatio: grid ? 4 / 5 : undefined,
         }}
       >
         {recipe.image ? (
@@ -89,7 +92,7 @@ export default function RecipeCard({
         )}
       </View>
 
-      <View className={compact ? "gap-1" : "p-4 gap-2"}>
+      <View className={compact ? "gap-1" : grid ? "p-3 gap-2" : "p-4 gap-2"}>
         {compact && (
           <View className="flex-row items-center gap-1">
             <Text className="text-primary">
@@ -102,13 +105,30 @@ export default function RecipeCard({
         )}
 
         <Text
-          className="text-text text-base font-semibold"
+          className={grid ? "text-text text-sm font-semibold" : "text-text text-base font-semibold"}
+          style={grid ? { height: 40, lineHeight: 20 } : undefined}
           numberOfLines={2}
         >
           {title}
         </Text>
 
-        {!compact && (
+        {grid && (
+          <View className="flex-row items-center justify-between gap-1">
+            <Text className="text-textSecondary text-xs flex-1" numberOfLines={1}>
+              {mealLabel}
+            </Text>
+            <View className="flex-row items-center gap-1">
+              <Text className="text-primary">
+                <Ionicons name="flame-outline" size={13} />
+              </Text>
+              <Text className="text-primary text-xs font-semibold">
+                {Math.round(recipe.calories)} kcal
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {!compact && !grid && (
           <>
             {description && (
               <Text
