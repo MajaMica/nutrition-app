@@ -30,7 +30,7 @@ export async function authenticate(
       return res.status(401).json({ error: 'Invalid token' });
     }
 
-    const role = (data.user.user_metadata?.role as string) || 'user';
+    const role = data.user.app_metadata?.role === 'admin' ? 'admin' : 'user';
 
     req.user = {
       id: data.user.id,

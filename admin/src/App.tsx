@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { supabase } from "./lib/supabase";
+import { useAdminAuth } from "./hooks/useAdminAuth";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import RecipeForm from "./pages/RecipeForm";
@@ -8,26 +9,76 @@ import FoodsList from "./pages/FoodsList";
 import FoodForm from "./pages/FoodForm";
 
 function App() {
-  const [loading, setLoading] = useState(true);
-  const [isAuth, setIsAuth] = useState(false);
+  const { status, isAuthorized, retry } = useAdminAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setIsAuth(!!session);
-      setLoading(false);
-    });
+  async function handleSignOut() {
+    setSigningOut(true);
+    setSignOutError(false);
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
-      setIsAuth(!!session);
-    });
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    } catch {
+      setSignOutError(true);
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
-    return () => listener.subscription.unsubscribe();
-  }, []);
-
-  if (loading) {
+  if (status === "loading" || (status === "authorized" && !isAuthorized)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-text-secondary">Ucitavanje...</div>
+        <div className="text-text-secondary">
+          Provera pristupa...
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "denied" || status === "error") {
+    const denied = status === "denied";
+
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="w-full max-w-md bg-surface rounded-2xl p-8 border border-border text-center">
+          <h1 className="text-2xl font-bold mb-3">
+            {denied ? "Pristup odbijen" : "Provera nije uspela"}
+          </h1>
+
+          <p className="text-text-secondary text-sm mb-6">
+            {denied
+              ? "Ovaj nalog nema pristup administratorskom panelu."
+              : "Trenutno nije moguće proveriti administratorske privilegije."}
+          </p>
+
+          {signOutError && (
+            <p className="text-red-400 text-sm mb-4">
+              Odjava nije uspela. Pokušaj ponovo.
+            </p>
+          )}
+
+          <div className="space-y-3">
+            {!denied && (
+              <button
+                onClick={retry}
+                disabled={signingOut}
+                className="w-full bg-primary text-background font-bold py-3 rounded-lg disabled:opacity-50"
+              >
+                Pokušaj ponovo
+              </button>
+            )}
+
+            <button
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="w-full border border-border rounded-lg py-3 font-medium disabled:opacity-50"
+            >
+              {signingOut ? "Odjava..." : "Odjavi se"}
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -37,31 +88,35 @@ function App() {
       <Routes>
         <Route
           path="/login"
-          element={isAuth ? <Navigate to="/" replace /> : <Login />}
+          element={isAuthorized ? <Navigate to="/" replace /> : <Login />}
         />
         <Route
           path="/"
-          element={isAuth ? <Dashboard /> : <Navigate to="/login" replace />}
+          element={isAuthorized ? <Dashboard /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/recipes/new"
-          element={isAuth ? <RecipeForm /> : <Navigate to="/login" replace />}
+          element={isAuthorized ? <RecipeForm /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/recipes/:id"
-          element={isAuth ? <RecipeForm /> : <Navigate to="/login" replace />}
+          element={isAuthorized ? <RecipeForm /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/foods"
-          element={isAuth ? <FoodsList /> : <Navigate to="/login" replace />}
+          element={isAuthorized ? <FoodsList /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/foods/new"
-          element={isAuth ? <FoodForm /> : <Navigate to="/login" replace />}
+          element={isAuthorized ? <FoodForm /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/foods/:id"
-          element={isAuth ? <FoodForm /> : <Navigate to="/login" replace />}
+          element={isAuthorized ? <FoodForm /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="*"
+          element={<Navigate to={isAuthorized ? "/" : "/login"} replace />}
         />
       </Routes>
     </BrowserRouter>
