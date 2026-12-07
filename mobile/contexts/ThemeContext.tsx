@@ -1,26 +1,36 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { vars } from "nativewind";
+import { colors } from "../theme/tokens";
 
 type Theme = "dark" | "light";
 
+function hexToRgb(hex: string): string {
+  const value = parseInt(hex.slice(1), 16);
+
+  return [
+    (value >> 16) & 255,
+    (value >> 8) & 255,
+    value & 255,
+  ].join(" ");
+}
+
+function createThemeStyles(theme: Theme) {
+  const palette = colors[theme];
+
+  return vars({
+    "--color-primary": hexToRgb(palette.primary),
+    "--color-background": hexToRgb(palette.background),
+    "--color-surface": hexToRgb(palette.surface),
+    "--color-text": hexToRgb(palette.text),
+    "--color-text-secondary": hexToRgb(palette.textSecondary),
+    "--color-border": hexToRgb(palette.border),
+  });
+}
+
 export const themeStyles = {
-  dark: vars({
-    "--color-primary": "179 255 71",  
-    "--color-background": "13 13 13",
-    "--color-surface": "26 26 26",
-    "--color-text": "255 255 255",
-    "--color-text-secondary": "160 160 160",
-    "--color-border": "42 42 42",
-  }),
-  light: vars({
-    "--color-primary": "85 139 47",
-    "--color-background": "255 255 255",
-    "--color-surface": "245 245 245",
-    "--color-text": "13 13 13",
-    "--color-text-secondary": "107 107 107",
-    "--color-border": "224 224 224",
-  }),
+  dark: createThemeStyles("dark"),
+  light: createThemeStyles("light"),
 };
 
 type ThemeContextType = {

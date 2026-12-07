@@ -8,17 +8,14 @@ import { useProfile } from "../../hooks/useProfile";
 import { calculateDailyCalories } from "../../lib/calories";
 import { apiGetAuth, apiGet } from "../../lib/api";
 import {
-  loadPlan,
-  setMeal,
-  calculateTotal,
-  countSelected,
   getWeekDays,
   isSameDay,
-  DailyPlan,
   MealType,
   SelectedMeal,
 } from "../../lib/mealPlan";
 import MealCard from "../../components/MealCard";
+import { useMealPlan } from "../../hooks/useMealPlan";
+import { useMealNavigation } from "../../hooks/useMealNavigation";
 import i18n from "../../locales";
 
 type Recipe = {
@@ -47,12 +44,6 @@ const DAY_LABELS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export default function PlanScreen() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
-  const [plan, setPlan] = useState<DailyPlan>({
-    dorucak: null,
-    uzina: null,
-    rucak: null,
-    vecera: null,
-  });
   const [indexes, setIndexes] = useState<Record<MealType, number>>({
     dorucak: 0,
     uzina: 0,
@@ -60,7 +51,27 @@ export default function PlanScreen() {
     vecera: 0,
   });
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-    const [userTier, setUserTier] = useState("free");
+  const [userTier, setUserTier] = useState("free");
+
+  const {
+    plan,
+    totals,
+    selectedCount,
+    loading: planLoading,
+    updateMeal,
+  } = useMealPlan(selectedDate);
+
+  const {
+    scrollRef,
+    registerMeal,
+    resetPositions,
+    cancelNavigation,
+    scrollToTarget,
+  } = useMealNavigation(
+    selectedDate,
+    setSelectedDate,
+    !loading && !planLoading
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -80,18 +91,17 @@ export default function PlanScreen() {
 
   const weekDays = getWeekDays();
   const dailyGoal = calculateDailyCalories(profile);
-  const totals = calculateTotal(plan);
-  const selectedCount = countSelected(plan);
-  const remaining = dailyGoal - totals.calories;
+  const remaining = dailyGoal - (totals?.calories ?? 0);
   const percentage =
     dailyGoal > 0
-      ? Math.min(Math.round((totals.calories / dailyGoal) * 100), 100)
+      ? Math.min(Math.round(((totals?.calories ?? 0) / dailyGoal) * 100), 100)
       : 0;
 
 
   useEffect(() => {
-    loadPlanForDate(selectedDate);
-  }, [selectedDate]);
+    resetPositions();
+    setIndexes({ dorucak: 0, uzina: 0, rucak: 0, vecera: 0 });
+  }, [selectedDate, resetPositions]);
 
   async function loadAll() {
     try {
@@ -110,14 +120,8 @@ export default function PlanScreen() {
     }
   }
 
-  async function loadPlanForDate(date: Date) {
-    const saved = await loadPlan(date);
-    setPlan(saved);
-    setIndexes({ dorucak: 0, uzina: 0, rucak: 0, vecera: 0 });
-  }
-
 function getRecipesForMeal(mealType: MealType): Recipe[] {
-  const selectedIds = MEAL_TYPES.map((m) => plan[m.id]?.id).filter(Boolean);
+  const selectedIds = MEAL_TYPES.map((m) => plan?.[m.id]?.id).filter(Boolean);
   return recipes.filter((r) => {
     if (selectedIds.includes(r.id)) return false;
 
@@ -144,13 +148,11 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
       carbs: recipe.carbs,
       fat: recipe.fat,
     };
-    const updated = await setMeal(mealType, meal, selectedDate);
-    setPlan(updated);
+    await updateMeal(mealType, meal);
   }
 
   async function handleRemove(mealType: MealType) {
-    const updated = await setMeal(mealType, null, selectedDate);
-    setPlan(updated);
+    await updateMeal(mealType, null);
   }
 
   function handleSkip(mealType: MealType, total: number) {
@@ -160,7 +162,7 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
     }));
   }
 
-  if (loading) {
+  if (loading || planLoading || !plan || !totals) {
     return (
       <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
         <View className="flex-1 items-center justify-center">
@@ -181,7 +183,13 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
         </Text>
       </View>
 
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        onContentSizeChange={scrollToTarget}
+        onScrollBeginDrag={cancelNavigation}
+      >
         <View className="mb-4">
           <ScrollView
             horizontal
@@ -194,7 +202,10 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
               return (
                 <Pressable
                   key={i}
-                  onPress={() => setSelectedDate(day)}
+                  onPress={() => {
+                    cancelNavigation();
+                    setSelectedDate(day);
+                  }}
                   className={`min-w-[56px] px-3 py-3 rounded-2xl items-center border ${
                     isActive
                       ? "bg-primary border-primary"
@@ -279,7 +290,16 @@ function getRecipesForMeal(mealType: MealType): Recipe[] {
           const currentRecipe = mealRecipes[currentIndex];
 
           return (
-            <View key={mealType.id} className="mb-6">
+            <View
+              key={mealType.id}
+              className="mb-6"
+              onLayout={(event) =>
+                registerMeal(
+                  mealType.id,
+                  event.nativeEvent.layout.y
+                )
+              }
+            >
               <View className="px-4 pb-3 flex-row items-center gap-2">
                 <Text className="text-2xl">{mealType.icon}</Text>
                 <Text className="text-text text-xl font-bold">

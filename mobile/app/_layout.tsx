@@ -1,4 +1,5 @@
 import "../global.css";
+import { colors } from "../theme/tokens";
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { View } from "react-native";
@@ -15,7 +16,14 @@ function RootLayoutNav() {
   const { theme } = useTheme();
   return (
     <View style={themeStyles[theme]} className="flex-1 bg-background">
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: {
+            backgroundColor: colors[theme].background,
+          },
+        }}
+      >
         <Stack.Screen name="chat" options={{ presentation: "modal" }} />
       </Stack>
     </View>

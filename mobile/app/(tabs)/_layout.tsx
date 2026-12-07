@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { colors } from "../../theme/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLanguage } from "../../contexts/LanguageContext";
@@ -12,45 +13,44 @@ export default function TabsLayout() {
   const isDark = theme === "dark";
   const t = (key: string) => i18n.t(key);
 
-  const c = {
-    bg: isDark ? "#1A1A1A" : "#FFFFFF",
-    active: isDark ? "#B3FF47" : "#558B2F",
-    inactive: isDark ? "#7A7A7A" : "#9E9E9E",
-    shadow: isDark ? 0.3 : 0.08,
-  };
+  const palette = colors[theme];
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: {
-          backgroundColor: c.bg,
-          borderTopWidth: 0,
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          paddingTop: 10,
-          paddingBottom: insets.bottom + 6,
-          height: 84 + insets.bottom,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: c.shadow,
-          shadowRadius: 12,
-          elevation: isDark ? 0 : 6,
+        sceneStyle: {
+          backgroundColor: colors[theme].background,
         },
-        tabBarActiveTintColor: c.active,
-        tabBarInactiveTintColor: c.inactive,
+        tabBarStyle: {
+          backgroundColor: palette.surface,
+          borderWidth: 1,
+          borderTopWidth: 1,
+          borderColor: palette.border,
+          borderRadius: 24,
+          marginHorizontal: 12,
+          marginBottom: Math.max(insets.bottom, 8),
+          paddingTop: 6,
+          paddingBottom: 6,
+          height: 68,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: isDark ? 0.25 : 0.08,
+          shadowRadius: 12,
+          elevation: 4,
+        },
+        tabBarActiveTintColor: palette.primary,
+        tabBarInactiveTintColor: palette.textSecondary,
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: "600",
           marginTop: 2,
-          marginBottom: 0,
         },
         tabBarIconStyle: {
           marginTop: 0,
         },
         tabBarItemStyle: {
-          paddingTop: 2,
-          paddingBottom: 2,
+          paddingVertical: 2,
         },
       }}
     >
