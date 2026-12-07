@@ -29,7 +29,7 @@ export function calculateDailyCalories(profile: UserProfile | null): number {
     very_active: 1.725,
     veryActive: 1.725,
   };
-  const multiplier = multipliers[activityLevel] || 1.375;
+  const multiplier = multipliers[activityLevel ?? 'light'] ?? 1.375;
 
   let tdee = bmr * multiplier;
 

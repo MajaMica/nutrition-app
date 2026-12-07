@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 export function useAuthProtection() {
   const [isReady, setIsReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const segments = useSegments();
+  const segments: readonly string[] = useSegments();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {

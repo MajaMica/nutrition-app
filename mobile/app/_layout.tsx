@@ -15,7 +15,9 @@ function RootLayoutNav() {
   const { theme } = useTheme();
   return (
     <View style={themeStyles[theme]} className="flex-1 bg-background">
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="chat" options={{ presentation: "modal" }} />
+      </Stack>
     </View>
   );
 }

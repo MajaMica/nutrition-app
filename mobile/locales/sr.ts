@@ -24,6 +24,7 @@ export default {
     plan: "Plan",
     foods: "Namirnice",
     profile: "Profil",
+
   },
   days: {
     mon: "Pon",
@@ -160,6 +161,8 @@ export default {
     customRecipeTitle: "Nisi pronašao savršen obrok?",
     customRecipeDesc: "Sastavi sopstveni recept i mi ćemo izračunati kalorije!",
     customRecipeBtn: "Kreiraj svoj recept",
+    askCoach: "Pitaj Nemanju",
+askCoachDesc: "Imaš pitanje o planu ili receptu?",
   },
   recipes: {
     title: "Recepti",

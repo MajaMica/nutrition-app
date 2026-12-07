@@ -1,8 +1,8 @@
 import { supabase } from "./supabase";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
 
-async function getToken(): Promise<string | null> {
+export async function getToken(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
   return data.session?.access_token ?? null;
 }

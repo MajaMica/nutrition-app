@@ -160,6 +160,8 @@ export default {
     customRecipeTitle: "Couldn't find the perfect meal?",
     customRecipeDesc: "Build your own recipe and we'll calculate the macros!",
     customRecipeBtn: "Create custom recipe",
+    askCoach: "Pitaj Nemanju",
+askCoachDesc: "Imaš pitanje o planu ili receptu?",
 
   },
   recipes: {

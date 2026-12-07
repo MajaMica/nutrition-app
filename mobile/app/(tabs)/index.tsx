@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Image, Pressable, ActivityIndicator } from "rea
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Ionicons } from "@expo/vector-icons";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useProfile } from "../../hooks/useProfile";
 import { calculateDailyCalories } from "../../lib/calories";
@@ -109,7 +110,7 @@ export default function HomeScreen() {
 
   const nextMeal = recipes[0];
   const forYou = recipes.slice(0, 6);
-  
+
   const favoriteRecipes = recipes.filter(r => favoriteIds.includes(r.id));
 
   if (loading || profileLoading) {
@@ -233,6 +234,26 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
+        <View className="px-4 pt-6">
+          <Pressable
+            onPress={() => router.push("/chat")}
+            className="bg-surface rounded-2xl p-4 border border-border flex-row items-center gap-3"
+          >
+            <View className="w-11 h-11 rounded-full bg-primary items-center justify-center">
+              <Ionicons name="sparkles" size={20} color="#0B0B0B" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-text text-base font-bold mb-0.5">
+                {t("home.askCoach")}
+              </Text>
+              <Text className="text-textSecondary text-sm" numberOfLines={1}>
+                {t("home.askCoachDesc")}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
+          </Pressable>
+        </View>
+
         {favoriteRecipes.length > 0 && (
           <>
             <View className="px-4 pt-6 pb-3 flex-row items-center justify-between">
@@ -352,7 +373,7 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
         )}
-        
+
         <View className="px-4 pt-6">
           <Pressable
             onPress={() => router.push("/custom-recipe")}

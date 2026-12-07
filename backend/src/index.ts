@@ -1,14 +1,14 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
 import { authenticate, requireAdmin, AuthRequest } from './middleware/auth';
 import recipesRouter from './routes/recipes';
 import foodsRouter from './routes/foods';
 import profileRouter from './routes/profile';
 import uploadRouter from './routes/upload';
+import aiChatRouter from './routes/ai-chat';
 
-dotenv.config();
 
 const app = express();
 const prisma = new PrismaClient();
@@ -21,6 +21,7 @@ app.use('/recipes', recipesRouter);
 app.use('/foods', foodsRouter);
 app.use('/profile', profileRouter);
 app.use('/upload', uploadRouter);
+app.use('/ai', authenticate, aiChatRouter);
 
 app.get('/health', async (req, res) => {
   try {
