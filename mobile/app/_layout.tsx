@@ -5,6 +5,7 @@ import { Stack } from "expo-router";
 import { Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { CaptureProtection } from "react-native-capture-protection";
 import * as Updates from "expo-updates";
 import { OnboardingProvider } from "../contexts/OnboardingContext";
@@ -106,7 +107,8 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
+      <KeyboardProvider>
+        <SafeAreaProvider>
         <ThemeProvider>
           <LanguageProvider>
             <AuthProvider>
@@ -117,6 +119,7 @@ export default function RootLayout() {
           </LanguageProvider>
         </ThemeProvider>
       </SafeAreaProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }
