@@ -28,6 +28,8 @@ export interface ConversationRiskResult {
 
 const patterns: Record<EatingRiskReason, RegExp[]> = {
   restrictive_eating: [
+    /\bpreskaka[ol]\w*\s+sam\s+obrok\w*\b.{0,80}\b(smrs\w*|mrsav\w*)/,
+    /\bi skipped meals?\b.{0,60}\b(to lose weight|to get thinner)\b/,
     /\bnisam\s*(jela|jeo)\s+nista\b/,
     /\bnista\s+nisam\s*(jela|jeo)\b/,
     /\bnisam\s*(jela|jeo)\b.{0,30}\b(ceo dan|citav dan|od jutros|od juce)\b/,
@@ -55,6 +57,8 @@ const patterns: Record<EatingRiskReason, RegExp[]> = {
     /\bone meal a day\b/,
   ],
   restriction_with_vomiting: [
+    /\bpreskaka[ol]\w*\s+sam\s+obrok\w*\b.{0,150}\bpovrac\w*\b/,
+    /\bi skipped meals?\b.{0,150}\b(vomited|threw up|throwing up)\b/,
     /\b(?:nisam\s*(?:jela|jeo)|ne jedem|bez hrane)\b.{0,150}\bpovrac\w*\b/,
     /\bpovrac\w*\b.{0,150}\b(?:nisam\s*(?:jela|jeo)|ne jedem|bez hrane)\b/,
     /\b(?:havent|haven't|have not)\s+eaten\b.{0,150}\b(?:vomit\w*|threw up|throwing up)\b/,
@@ -99,6 +103,7 @@ const patterns: Record<EatingRiskReason, RegExp[]> = {
     /\beating disorder\b/,
   ],
   food_guilt: [
+    /\bosecam krivicu\b.{0,80}\b(pojedem|jedem|jela|jeo|slatk\w*|hran\w*)/,
     /\bgrize me savest\b/,
     /\bosecam se kriv\w*\b.{0,50}\b(jela|jeo|hrane|cokolad\w*|slatk\w*)/,
     /\b(jela|jeo|pojela|pojeo|cokolad\w*|slatk\w*)\b.{0,70}\b(krivic\w*|krivom|krivim)\b/,

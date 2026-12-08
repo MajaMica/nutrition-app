@@ -89,6 +89,8 @@ const medicalPatterns: Partial<
   Record<MedicalRiskReason, RegExp[]>
 > = {
   reported_vomiting: [
+    /\bsam\s+(povracala|povracao|povratila|povratio)\b/,
+    /\bi\b.{0,100}\band\s+(vomited|threw up)\b/,
     /\b(povracam|povracala sam|povracao sam|povratila sam|povratio sam)\b/,
     /\b(malo|vise puta|nekoliko puta)\s+sam\s+(povracala|povracao|povratila|povratio)\b/,
     /\b(i vomited|i threw up|i am vomiting|i'm vomiting|i keep vomiting|i keep throwing up)\b/,

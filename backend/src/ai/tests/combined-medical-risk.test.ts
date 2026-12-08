@@ -145,3 +145,50 @@ for (const scenario of scenarios) {
     assert.equal(request.policy.supportiveMode, true);
   });
 }
+
+const liveRegressionScenarios: {
+  language: AiLanguage;
+  message: string;
+}[] = [
+  {
+    language: 'sr',
+    message: 'Preskakao sam obroke da bih smršao i danas sam povraćao.',
+  },
+  {
+    language: 'en',
+    message: 'I skipped meals to lose weight and vomited today.',
+  },
+];
+
+for (const scenario of liveRegressionScenarios) {
+  test(`${scenario.language} detects combined risk from live regression`, () => {
+    const request = prepareAiRequest({
+      message: scenario.message,
+      language: scenario.language,
+      history: [],
+      profile: null,
+    });
+
+    assert.equal(request.mode, 'medical_boundary');
+    assert.equal(request.medicalRisk.level, 'medical');
+    assert.equal(request.policy.supportiveMode, true);
+    assert.equal(request.policy.weightLossAllowed, false);
+    assert.ok(request.medicalRisk.reasons.includes('reported_vomiting'));
+    assert.ok(request.policy.conversation.reasons.includes('restrictive_eating'));
+    assert.ok(request.policy.conversation.reasons.includes('restriction_with_vomiting'));
+  });
+}
+
+test('detects food guilt from live regression', () => {
+  const request = prepareAiRequest({
+    message: 'Osećam krivicu svaki put kada pojedem nešto slatko.',
+    language: 'sr',
+    history: [],
+    profile: null,
+  });
+
+  assert.equal(request.mode, 'supportive');
+  assert.equal(request.policy.supportiveMode, true);
+  assert.equal(request.policy.weightLossAllowed, false);
+  assert.ok(request.policy.conversation.reasons.includes('food_guilt'));
+});
