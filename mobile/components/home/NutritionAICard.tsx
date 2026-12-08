@@ -19,10 +19,7 @@ export default function NutritionAICard() {
         t("home.ai.open")
       }
       onPress={() => router.push("/chat")}
-      style={({ pressed }) => [
-        styles.card,
-        { opacity: pressed ? 0.88 : 1 },
-      ]}
+      style={styles.card}
     >
       <AIPortrait />
       <AILightEffect />

@@ -18,12 +18,11 @@ export default function CustomRecipeCard() {
         t("home.kitchen.title")
       }
       onPress={() => router.push("/custom-recipe")}
-      style={({ pressed }) => [
+      style={[
         styles.card,
         {
           backgroundColor: palette.surface,
           borderColor: palette.border,
-          opacity: pressed ? 0.85 : 1,
         },
       ]}
     >

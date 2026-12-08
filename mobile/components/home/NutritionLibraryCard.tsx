@@ -39,12 +39,11 @@ export default function NutritionLibraryCard() {
           t("home.library.action")
         }
         onPress={() => router.push("/ebooks")}
-        style={({ pressed }) => [
+        style={[
           styles.card,
           {
             backgroundColor: palette.surface,
             borderColor: palette.border,
-            opacity: pressed ? 0.88 : 1,
           },
         ]}
       >

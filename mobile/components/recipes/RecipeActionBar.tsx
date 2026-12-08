@@ -35,7 +35,7 @@ export default function RecipeActionBar({
         <Pressable
           accessibilityRole="button"
           onPress={onAdd}
-          style={({ pressed }) => ({
+          style={{
             minHeight: 48,
             borderRadius: 14,
             borderWidth: 1,
@@ -49,8 +49,7 @@ export default function RecipeActionBar({
             gap: 8,
             paddingHorizontal: 16,
             paddingVertical: 12,
-            opacity: pressed ? 0.85 : 1,
-          })}
+          }}
         >
           <Ionicons
             name={

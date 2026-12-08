@@ -186,13 +186,12 @@ export default function NutritionSummary({
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onSave}
-        style={({ pressed }) => [
+        style={[
           styles.button,
           {
             backgroundColor: disabled
               ? palette.border
               : palette.primary,
-            opacity: pressed ? 0.85 : 1,
           },
         ]}
       >

@@ -143,11 +143,10 @@ export default function TodayPlanCard({ plan }: Props) {
               accessibilityRole="button"
               accessibilityLabel={`${i18n.t(meal.label)}, ${title}`}
               onPress={() => openPlan(meal.id)}
-              style={({ pressed }) => [
+              style={[
                 styles.meal,
                 {
                   borderTopColor: palette.border,
-                  opacity: pressed ? 0.75 : 1,
                 },
               ]}
             >

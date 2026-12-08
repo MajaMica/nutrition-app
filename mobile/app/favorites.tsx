@@ -127,7 +127,7 @@ export default function FavoritesScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push("/recipes")}
-            style={({ pressed }) => ({
+            style={{
               width: "100%",
               maxWidth: 280,
               minHeight: 50,
@@ -138,8 +138,7 @@ export default function FavoritesScreen() {
               justifyContent: "center",
               gap: 10,
               paddingHorizontal: 16,
-              opacity: pressed ? 0.85 : 1,
-            })}
+            }}
           >
             <Text
               style={{

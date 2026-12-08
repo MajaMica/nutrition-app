@@ -99,11 +99,11 @@ export default function AddToPlanSheet({
         disabled={invalidDate}
         accessibilityState={{ disabled: invalidDate }}
         onPress={onConfirm}
-        style={({ pressed }) => [
+        style={[
           styles.confirm,
           {
             backgroundColor: palette.primary,
-            opacity: invalidDate ? 0.4 : pressed ? 0.85 : 1,
+            opacity: invalidDate ? 0.4 : 1,
           },
         ]}
       >
