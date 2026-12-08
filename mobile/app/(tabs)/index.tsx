@@ -4,7 +4,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useProfile } from "../../hooks/useProfile";
 import { calculateDailyCalories } from "../../lib/calories";
 import { useMealPlan } from "../../hooks/useMealPlan";
-import { supabase } from "../../lib/supabase";
 import { apiGetAuth, apiGet } from "../../lib/api";
 import i18n from "../../locales";
 import DailyGoalCard from "../../components/home/DailyGoalCard";
@@ -17,10 +16,10 @@ import CustomRecipeCard from "../../components/home/CustomRecipeCard";
 import NutritionLibraryCard from "../../components/home/NutritionLibraryCard";
 
 export default function HomeScreen() {
-  const [userName, setUserName] = useState("");
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const { profile, loading: profileLoading } = useProfile();
+  const userName = profile?.name?.trim() || "";
   const {
     plan,
     totals: nutritionTotals,
@@ -32,17 +31,8 @@ export default function HomeScreen() {
   const t = (key: string) => i18n.t(key);
 
   useEffect(() => {
-    loadUser();
     loadRecipes();
   }, []);
-
-  async function loadUser() {
-    const { data } = await supabase.auth.getUser();
-    if (data.user) {
-      const name = (data.user.user_metadata?.name as string) || "Korisnik";
-      setUserName(name.split(" ")[0]);
-    }
-  }
 
   async function loadRecipes() {
     try {
