@@ -80,9 +80,9 @@ async function main() {
 
   if (duplicatesToDelete.length > 0) {
     await prisma.food.deleteMany({ where: { id: { in: duplicatesToDelete } } });
-    console.log(`✅ Obrisano ${duplicatesToDelete.length} duplikata.`);
+    console.log(`Obrisano ${duplicatesToDelete.length} duplikata.`);
   } else {
-    console.log("✅ Nema duplikata.");
+    console.log("Nema duplikata.");
   }
 
   console.log("\n2. Popunjavam ručne vrednosti za 59 namirnica...");
@@ -103,7 +103,7 @@ async function main() {
       updated++;
     }
   }
-  console.log(`✅ Uspešno popunjeno ${updated} namirnica ručnim vrednostima.`);
+  console.log(`Uspešno popunjeno ${updated} namirnica ručnim vrednostima.`);
 }
 
 main().finally(() => prisma.$disconnect());

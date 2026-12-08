@@ -62,7 +62,7 @@ async function main() {
     });
 
     updatedCount++;
-    console.log(`✅ Preračunat: ${recipe.title}`);
+    console.log(`Preračunat: ${recipe.title}`);
   }
 
   console.log(`\n--- ZAVRŠENO ---`);

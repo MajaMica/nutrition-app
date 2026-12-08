@@ -2,7 +2,6 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 const essentials = [
-  // VOĆE I POVRĆE
   { name: "Banana", nameEn: "Banana", category: "fruits", icon: "🍌" },
   { name: "Jagoda", nameEn: "Strawberry", category: "fruits", icon: "🍓" },
   { name: "Šljiva", nameEn: "Plum", category: "fruits", icon: "🫐" },
@@ -15,7 +14,6 @@ const essentials = [
   { name: "Brokoli", nameEn: "Broccoli", category: "veggies", icon: "🥦" },
   { name: "Spanać", nameEn: "Spinach", category: "veggies", icon: "🍃" },
 
-  // ZAČINI I ULJA
   { name: "Ruzmarin sušeni", nameEn: "Dried rosemary", category: "oils", icon: "🌿" },
   { name: "Vegeta", nameEn: "Vegeta seasoning", category: "oils", icon: "🧂" },
   { name: "Biber crni", nameEn: "Black pepper", category: "oils", icon: "🌑" },
@@ -24,13 +22,11 @@ const essentials = [
   { name: "Bundevino ulje", nameEn: "Pumpkin seed oil", category: "oils", icon: "🎃" },
   { name: "Pesto sos", nameEn: "Pesto sauce", category: "oils", icon: "🌿" },
 
-  // MESO, RIBA, JAJA
   { name: "Pileći file", nameEn: "Chicken breast", category: "meat", icon: "🍗" },
   { name: "Jaja", nameEn: "Eggs", category: "meat", icon: "🥚" },
   { name: "Tunjevina", nameEn: "Tuna", category: "fish", icon: "🐟" },
   { name: "Losos", nameEn: "Salmon", category: "fish", icon: "🐟" },
 
-  // ŽITARICE I MAHUNARKE
   { name: "Pirinač beli", nameEn: "White rice", category: "grains", icon: "🍚" },
   { name: "Pirinač integralni", nameEn: "Brown rice", category: "grains", icon: "🍚" },
   { name: "Ovsene pahuljice", nameEn: "Oats", category: "grains", icon: "🌾" },
@@ -40,7 +36,6 @@ const essentials = [
   { name: "Sočivo", nameEn: "Lentils", category: "legumes", icon: "🫘" },
   { name: "Pasulj", nameEn: "Beans", category: "legumes", icon: "🫘" },
 
-  // MLEČNI PROIZVODI I OSTALO
   { name: "Grčki jogurt", nameEn: "Greek yogurt", category: "dairy", icon: "🥣" },
   { name: "Mleko", nameEn: "Milk", category: "dairy", icon: "🥛" },
   { name: "Sir", nameEn: "Cheese", category: "dairy", icon: "🧀" },
@@ -82,7 +77,7 @@ async function main() {
         calories: 0, protein: 0, carbs: 0, fat: 0,
       }
     });
-    console.log(`✅ Dodato: ${item.name}`);
+    console.log(`Dodato: ${item.name}`);
     added++;
   }
 

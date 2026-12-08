@@ -6,13 +6,13 @@ const prisma = new PrismaClient();
 
 async function main() {
   const results: any[] = [];
-  console.log("⏳ Učitavam CSV fajl...");
+  console.log("Učitavam CSV fajl...");
 
   fs.createReadStream('verified_foods.csv')
     .pipe(csv())
     .on('data', (data) => results.push(data))
     .on('end', async () => {
-      console.log(`✅ Pronađeno ${results.length} namirnica u CSV-u. Počinjem ažuriranje baze...`);
+      console.log(`Pronađeno ${results.length} namirnica u CSV-u. Počinjem ažuriranje baze...`);
       
       let updated = 0;
       let created = 0;
@@ -48,13 +48,13 @@ async function main() {
             data: { name, nameEn, category, calories, protein, carbs, fat, fiber, sugar, salt, saturatedFat, icon: "🍽️" }
           });
           created++;
-          console.log(`✨ Nova namirnica dodata: ${name}`);
+          console.log(`Nova namirnica dodata: ${name}`);
         }
       }
 
       console.log(`\n--- ZAVRŠENO ---`);
-      console.log(`🔄 Ažurirano postojećih: ${updated}`);
-      console.log(`➕ Kreirano novih: ${created}`);
+      console.log(`Ažurirano postojećih: ${updated}`);
+      console.log(`Kreirano novih: ${created}`);
     });
 }
 

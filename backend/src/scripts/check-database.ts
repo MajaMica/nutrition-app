@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 async function main() {
   const foods = await prisma.food.findMany({ orderBy: { name: 'asc' } });
   
-  console.log(`\n📊 UKUPNO NAMIRNICA U BAZI: ${foods.length}\n`);
+  console.log(`\nUKUPNO NAMIRNICA U BAZI: ${foods.length}\n`);
 
   // 1. Provera duplikata
   const nameCounts: Record<string, number> = {};
@@ -20,15 +20,15 @@ async function main() {
   }
 
   if (duplicates.length > 0) {
-    console.log(`⚠️ PRONAĐENI DUPLIKATI (${duplicates.length}):`);
+    console.log(`PRONAĐENI DUPLIKATI (${duplicates.length}):`);
     duplicates.forEach(d => console.log(`- ${d}`));
   } else {
-    console.log(`✅ Nema duplikata!`);
+    console.log(`Nema duplikata!`);
   }
 
   // 2. Namirnice koje imaju 0 kalorija (možda fale podaci)
   const zeroCalories = foods.filter(f => f.calories === 0);
-  console.log(`\n⚠️ NAMIRNICE SA 0 KALORIJA (${zeroCalories.length}):`);
+  console.log(`\nNAMIRNICE SA 0 KALORIJA (${zeroCalories.length}):`);
   zeroCalories.forEach(f => console.log(`- ${f.name}`));
 
   // 3. Opciono: Ispis svih namirnica po kategorijama

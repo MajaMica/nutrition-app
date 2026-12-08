@@ -2,7 +2,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🔍 Tražim sve namirnice sa 0 kalorija...\n");
+  console.log("Tražim sve namirnice sa 0 kalorija...\n");
 
   const foods = await prisma.food.findMany({
     where: { calories: 0 },
@@ -10,7 +10,7 @@ async function main() {
   });
 
   if (foods.length === 0) {
-    console.log("✅ Nema namirnica sa 0 kalorija!");
+    console.log("Nema namirnica sa 0 kalorija!");
     return;
   }
 

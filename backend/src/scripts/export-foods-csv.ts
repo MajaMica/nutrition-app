@@ -29,7 +29,7 @@ async function main() {
   }
 
   fs.writeFileSync('foods_database.csv', csvContent, 'utf8');
-  console.log(`✅ Uspešno izvezeno ${foods.length} namirnica u fajl: foods_database.csv`);
+  console.log(`Uspešno izvezeno ${foods.length} namirnica u fajl: foods_database.csv`);
 }
 
 main().finally(() => prisma.$disconnect());

@@ -34,7 +34,7 @@ async function main() {
     }
   }
 
-  console.log(`✅ Uspešno ažurirano ${updated} namirnica!`);
+  console.log(`Uspešno ažurirano ${updated} namirnica!`);
 }
 
 main().finally(() => prisma.$disconnect());

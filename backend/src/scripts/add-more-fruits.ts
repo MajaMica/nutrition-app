@@ -43,7 +43,7 @@ async function main() {
         fat: 0,
       }
     });
-    console.log(`✅ Dodato: ${item.name}`);
+    console.log(`Dodato: ${item.name}`);
     added++;
   }
 

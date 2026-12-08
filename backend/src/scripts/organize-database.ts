@@ -2,14 +2,14 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🧹 Čistim bazu i dodajem precizne namirnice...");
+  console.log("Čistim bazu i dodajem precizne namirnice...");
 
   const toDelete = ["Mleko", "Jasmin pirinač", "Šećer"];
   for (const name of toDelete) {
     await prisma.food.deleteMany({
       where: { name: { equals: name, mode: 'insensitive' } }
     });
-    console.log(`🗑️ Obrisano: ${name}`);
+    console.log(`Obrisano: ${name}`);
   }
 
   const newFoods = [
@@ -42,7 +42,7 @@ async function main() {
           calories: 0, protein: 0, carbs: 0, fat: 0,
         }
       });
-      console.log(`✅ Dodato: ${item.name}`);
+      console.log(`Dodato: ${item.name}`);
     }
   }
 

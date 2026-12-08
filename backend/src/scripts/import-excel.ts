@@ -58,7 +58,7 @@ async function main() {
         // fiber, sugar, salt, saturatedFat ostavljamo null, popuniće ih USDA
       }
     });
-    console.log(`✅ Dodato: ${name}`);
+    console.log(`Dodato: ${name}`);
     addedCount++;
   }
 

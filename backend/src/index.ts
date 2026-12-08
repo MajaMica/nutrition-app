@@ -44,5 +44,5 @@ app.get('/admin/test', authenticate, requireAdmin, (req: AuthRequest, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server radi na http://localhost:${PORT}`);
+  console.log(`Server radi na http://localhost:${PORT}`);
 });

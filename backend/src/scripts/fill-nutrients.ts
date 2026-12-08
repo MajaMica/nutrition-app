@@ -60,7 +60,7 @@ async function main() {
 
     const usdaData = await searchUSDA(searchTerm);
     if (!usdaData) {
-      console.log(`❌ Nije pronađeno: ${searchTerm}`);
+      console.log(`Nije pronađeno: ${searchTerm}`);
       notFoundCount++;
       continue;
     }
@@ -89,7 +89,7 @@ async function main() {
       }
     });
 
-    console.log(`✅ Ažurirano: ${searchTerm} -> Vlakna: ${fiber}, Šećeri: ${sugar}, So: ${salt}, Zasićene masti: ${saturatedFat}`);
+    console.log(`Ažurirano: ${searchTerm} -> Vlakna: ${fiber}, Šećeri: ${sugar}, So: ${salt}, Zasićene masti: ${saturatedFat}`);
     updatedCount++;
     
     await new Promise(resolve => setTimeout(resolve, 500));

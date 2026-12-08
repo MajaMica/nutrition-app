@@ -44,7 +44,7 @@ async function main() {
         }
       });
       updated++;
-      console.log(`✅ Ažurirano: ${item.name}`);
+      console.log(`Ažurirano: ${item.name}`);
     }
   }
 

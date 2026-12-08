@@ -2,7 +2,6 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 const missingFoods = [
-  // --- VOĆE ---
   { name: "Banana", nameEn: "Banana", category: "fruits", icon: "🍌" },
   { name: "Narandža", nameEn: "Orange", category: "fruits", icon: "🍊" },
   { name: "Mandarina", nameEn: "Tangerine", category: "fruits", icon: "🍊" },
@@ -20,7 +19,6 @@ const missingFoods = [
   { name: "Trešnja", nameEn: "Sweet cherry", category: "fruits", icon: "🍒" },
   { name: "Smokva", nameEn: "Fig", category: "fruits", icon: "🫐" },
 
-  // --- SOSOVI I ZAČINI ---
   { name: "Kečap", nameEn: "Ketchup", category: "oils", icon: "🍅" },
   { name: "Majonez", nameEn: "Mayonnaise", category: "oils", icon: "🥚" },
   { name: "Senf", nameEn: "Mustard", category: "oils", icon: "🌭" },
@@ -40,7 +38,6 @@ const missingFoods = [
   { name: "Vanilin šećer", nameEn: "Vanilla sugar", category: "sweets", icon: "🍬" },
   { name: "Kakao", nameEn: "Cocoa powder", category: "sweets", icon: "🍫" },
 
-  // --- DOMAĆI SPECIJALITETI ---
   { name: "Kajmak", nameEn: "Kajmak", category: "dairy", icon: "🧈" },
   { name: "Proja", nameEn: "Cornbread", category: "traditional", icon: "🍞" },
   { name: "Gibanica", nameEn: "Gibanica pie", category: "traditional", icon: "🥧" },
@@ -83,7 +80,7 @@ async function main() {
         fat: 0,
       }
     });
-    console.log(`✅ Dodato: ${item.name}`);
+    console.log(`Dodato: ${item.name}`);
     added++;
   }
 
