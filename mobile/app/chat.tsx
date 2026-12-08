@@ -178,7 +178,10 @@ export default function ChatScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: palette.background }}
+      edges={["top", "bottom"]}
+    >
       <View className="px-4 pt-2 pb-3 flex-row items-center gap-3 border-b border-border">
         <Pressable onPress={handleClose} hitSlop={12}>
           <Ionicons name="chevron-down" size={26} color="#9CA3AF" />
@@ -188,28 +191,26 @@ export default function ChatScreen() {
 
         <View className="flex-1">
           <Text className="text-text text-base font-bold">
-            {t("Pitaj Nemanju", "Ask Nemanja")}
+            NEMANJA AI
           </Text>
           <Text className="text-textSecondary text-xs">
             {t(
-              "AI može da pogreši. Za savet o zdravlju pitaj trenera.",
-              "AI can make mistakes. Ask your coach for health advice."
+              "Digitalni AI savetnik za ishranu",
+              "AI nutrition assistant"
             )}
           </Text>
         </View>
       </View>
 
       <KeyboardAvoidingView
-        className="flex-1"
-        style={{ minHeight: 0 }}
+        style={{ flex: 1, minHeight: 0 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ChatBackground />
 
         <ScrollView
           ref={scrollRef}
-          className="flex-1"
-          style={{ minHeight: 0 }}
+          style={{ flex: 1, minHeight: 0 }}
           contentContainerStyle={{ padding: 16, gap: 12 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -228,8 +229,8 @@ export default function ChatScreen() {
                 </Text>
                 <Text className="text-textSecondary text-sm text-center px-6">
                   {t(
-                    "Pitaj me o planu, receptima i namirnicama.",
-                    "Ask me about your plan, recipes and foods."
+                    "Razgovarajmo o tvojoj ishrani, ciljevima i svakodnevnim navikama.",
+                    "Let's talk about your nutrition, goals and daily habits."
                   )}
                 </Text>
               </View>

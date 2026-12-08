@@ -77,7 +77,9 @@ function RootLayoutNav() {
             <Stack.Screen name="paywall" />
             <Stack.Screen
               name="chat"
-              options={{ presentation: "modal" }}
+              options={{
+                presentation: Platform.OS === "ios" ? "modal" : "card",
+              }}
             />
           </Stack.Protected>
         </Stack>
