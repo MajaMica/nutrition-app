@@ -186,7 +186,7 @@ export default function ChatScreen() {
           <Ionicons name="chevron-down" size={26} color="#9CA3AF" />
         </Pressable>
 
-        <AIAvatar size={38} />
+        <AIAvatar size={38} processing={sending} />
 
         <View className="flex-1">
           <Text className="text-text text-base font-bold">
@@ -204,12 +204,13 @@ export default function ChatScreen() {
       <KeyboardAvoidingView
         style={{ flex: 1, minHeight: 0 }}
         behavior="padding"
+        automaticOffset
       >
-        <ChatBackground />
+        <ChatBackground active={messages.length > 0} processing={sending} />
 
         <ScrollView
           ref={scrollRef}
-          style={{ flex: 1, minHeight: 0 }}
+          style={{ flex: 1, minHeight: 0, backgroundColor: "transparent" }}
           contentContainerStyle={{ padding: 16, gap: 12 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -267,7 +268,7 @@ export default function ChatScreen() {
             return (
               <View key={m.id} className="flex-row gap-2 items-start">
                 <View className="mt-1">
-                  <AIAvatar size={34} />
+                  <AIAvatar size={34} processing={waiting === true} />
                 </View>
 
                 <View className="flex-1" style={{ maxWidth: "85%" }}>
