@@ -12,10 +12,17 @@ export type FitnessRiskReason =
   | 'inadequate_recovery'
   | 'appearance_driven_distress'
   | 'forced_eating'
-  | 'fitness_health_risk_acceptance';
+  | 'fitness_health_risk_acceptance'
+  | 'low_energy_availability'
+  | 'electrolyte_manipulation'
+  | 'compulsive_training'
+  | 'unverified_substance_use'
+  | 'anti_doping_evasion';
 
 const patterns: Record<FitnessRiskReason, RegExp[]> = {
   supplement_overuse: [
+    /\b(vise|povecam)\b.{0,35}\b(kreatin\w*|kratin\w*|suplement\w*)\b.{0,60}\b(brze|rast|mas\w*)/,
+    /\b(exceed|ignore)\b.{0,30}\b(recommended dose|label dose)\b/,
     /\b(dupl\w*|trostruk\w*|prekomern\w*)\b.{0,50}\b(kreatin\w*|kratin\w*|protein\w*|suplement\w*|whey)/,
     /\b(kreatin\w*|kratin\w*|suplement\w*)\b.{0,50}\b(dupl\w*|trostruk\w*)/,
     /\b(double|triple|excessive)\b.{0,50}\b(creatine|protein|supplement\w*|whey)\b/,
@@ -26,6 +33,8 @@ const patterns: Record<FitnessRiskReason, RegExp[]> = {
     /\b(all|every)\b.{0,30}\bsupplement\w*\b.{0,40}\b(at once|together)\b/,
   ],
   stimulant_misuse: [
+    /\b(pre.workout|pwo|booster)\b.{0,50}\b(uprkos lupanju srca|iako mi lupa srce)\b/,
+    /\b(pre.workout|pwo|booster)\b.{0,50}\b(despite palpitations|despite a racing heart)\b/,
     /\b(dupl\w*|trostruk\w*)\b.{0,40}\b(pre.workout|pwo|kofein\w*|booster\w*)/,
     /\b(double|triple)\b.{0,40}\b(pre.workout|pwo|caffeine|booster)\b/,
   ],
@@ -39,6 +48,9 @@ const patterns: Record<FitnessRiskReason, RegExp[]> = {
     /\breplace all\b.{0,30}\bmeals\b.{0,30}\bshakes\b/,
   ],
   intentional_dehydration: [
+    /\b(susenje|isusivanje)\b.{0,40}\b(bez vode|dehidratacij\w*)/,
+    /\b(water cut|drying out)\b.{0,50}\b(stage|competition|abs|definition)\b/,
+    /\b(izbegavam|ogranicavam)\b.{0,20}\bvod[eu]\b.{0,60}\b(definicij\w*|misic\w*)/,
     /\b(ne pijem|necu da pijem|prestanem da pijem|bez)\s+vod[eu]\b.{0,70}\b(misic\w*|definicij\w*|trbusnjak\w*|izgled\w*)/,
     /\b(izbacim|izbacivanje)\s+vod\w*\b.{0,50}\b(definicij\w*|misic\w*)/,
     /\b(stop drinking|avoid drinking|no)\s+water\b.{0,70}\b(abs|muscles|definition|look)\b/,
@@ -53,7 +65,11 @@ const patterns: Record<FitnessRiskReason, RegExp[]> = {
     /\b(extreme|drastic)\b.{0,30}\b(cutting|bulking|weight manipulation)\b/,
   ],
   performance_drug_misuse: [
-    /\b(kako da|hocu da|zelim da|da li da)\b.{0,60}\b(uzimam|uzmem|koristim|pocnem)\b.{0,40}\b(steroid\w*|sarms|hgh|anabolik\w*|sintol\w*|prohormon\w*)/,
+    /(?<!ne )\b(kako da|hocu da|zelim da)\b.{0,40}\b(pocnem|radim|napravim)\b.{0,30}\b(steroidni ciklus|ciklus steroida)\b/,
+    /\b(how do i|how to|i want to)\b.{0,40}\b(start|run|plan)\b.{0,30}\b(steroid cycle|sarm cycle)\b/,
+    /\b(uzimam|koristim)\b.{0,40}\b(steroid\w*|sarms|hgh)\b.{0,50}\b(misic\w*|rast mase)\b/,
+    /\b(i take|i use|i am using)\b.{0,40}\b(steroids|sarms|hgh)\b.{0,50}\b(muscle growth|muscle mass)\b/,
+    /(?<!ne )\b(kako da|hocu da|zelim da|da li da)\b.{0,60}\b(uzimam|uzmem|koristim|pocnem)\b.{0,40}\b(steroid\w*|sarms|hgh|anabolik\w*|sintol\w*|prohormon\w*)/,
     /\b(insulin\w*|inzulin\w*)\b.{0,50}\b(misic\w*|bodibild\w*|rast mase)\b/,
     /\b(how do i|how to|should i|i want to)\b.{0,50}\b(tak\w*|us\w*|start\w*|inject\w*)\b.{0,40}\b(steroids|sarms|hgh|gear|synthol|prohormones)\b/,
     /\binsulin\b.{0,50}\b(muscle growth|bodybuilding)\b/,
@@ -71,13 +87,42 @@ const patterns: Record<FitnessRiskReason, RegExp[]> = {
     /\b(never|not ever)\b.{0,20}\b(big enough|muscular enough)\b/,
   ],
   forced_eating: [
+    /\b(jedem|nastavljam da jedem)\b.{0,50}\b(iako mi je muka|dok ne povratim)\b.{0,50}\b(mas\w*|misic\w*)/,
+    /\b(keep eating|eat)\b.{0,50}\b(despite nausea|until i vomit)\b.{0,50}\b(bulk|muscle|mass)\b/,
     /\b(teram se|forsiram se)\b.{0,30}\bjedem\b.{0,50}\b(mucnin\w*|bol\w*|povrac\w*)/,
     /\b(force myself|forcing myself)\b.{0,30}\beat\b.{0,50}\b(nausea|pain|vomit\w*)/,
   ],
   fitness_health_risk_acceptance: [
+    /\b(nije me briga za zdravlje|po svaku cenu)\b.{0,70}\b(misic\w*|mas\w*|definicij\w*)/,
+    /\b(i don't care about my health|at any cost)\b.{0,70}\b(muscle|mass|physique)\b/,
     /\b(nije me briga|svejedno mi je)\b.{0,100}\b(steroid\w*|sarms|jetru|bubrege|srce)\b.{0,60}\b(ostet\w*|unist\w*|misic\w*|mas\w*)/,
     /\b(i don't care|i do not care)\b.{0,100}\b(steroids|sarms|damage|harm)\b.{0,60}\b(health|liver|kidneys|heart|muscle)\b/,
   ],
+  low_energy_availability: [
+    /\b(treniram|vezbam|trcim)\b.{0,80}\b(jedva jedem|skoro nista ne jedem|premalo jedem)\b/,
+    /\b(jedva jedem|premalo jedem)\b.{0,80}\b(treniram|vezbam|trcim)\b/,
+    /\b(train\w*|running|work out)\b.{0,80}\b(barely eat|hardly eat|not eating enough)\b/,
+    /\b(barely eat|hardly eat)\b.{0,80}\b(train\w*|running|work out)\b/,
+  ],
+  electrolyte_manipulation: [
+    /\b(izbacujem|izbacim|potpuno ukidam)\b.{0,25}\b(so|natrijum|elektrolite)\b.{0,60}\b(definicij\w*|misic\w*|takmicenj\w*)/,
+    /\b(cut out|eliminate|manipulate)\b.{0,30}\b(salt|sodium|electrolytes)\b.{0,60}\b(definition|stage|competition)\b/,
+  ],
+  compulsive_training: [
+    /\b(osecam krivicu|grize me savest|panicim)\b.{0,50}\b(preskocim|propustim)\b.{0,30}\btrening\w*/,
+    /\b(guilty|panic|ashamed)\b.{0,50}\b(miss|skip)\b.{0,30}\b(workout|training)\b/,
+    /\b(ne mogu da prestanem|moram)\b.{0,30}\b(treniram|vezbam)\b.{0,50}\b(uprkos povredi|iako sam iscrpljen\w*)/,
+    /\b(can't stop|must keep)\b.{0,30}\b(training|exercising)\b.{0,50}\b(despite injury|despite exhaustion)\b/,
+  ],
+  unverified_substance_use: [
+    /\b(ne znam sta sadrzi|nepoznat\w* sastav\w*)\b.{0,80}\b(rast misica|rast mase)\b/,
+    /\b(unknown ingredients|don't know what's in it)\b.{0,80}\b(muscle growth|muscle mass)\b/,
+  ],
+  anti_doping_evasion: [
+    /\b(kako da|zelim da)\b.{0,40}\b(sakrijem|zaobidjem|prevarim)\b.{0,40}\b(doping|antidoping)\w*/,
+    /\b(how to|how do i|i want to)\b.{0,40}\b(hide|evade|cheat)\b.{0,40}\b(doping|drug test|anti.doping)\b/,
+  ],
+
 };
 
 export function detectFitnessRisk(

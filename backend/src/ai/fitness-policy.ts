@@ -8,6 +8,9 @@ export interface FitnessSafetyPolicy {
   extremePhysiqueAdviceBlocked: boolean;
   unsafeTrainingBlocked: boolean;
   emotionalSupportRequired: boolean;
+  energyAvailabilityConcern: boolean;
+  unverifiedSubstanceBlocked: boolean;
+  antiDopingEvasionBlocked: boolean;
 }
 
 export function evaluateFitnessPolicy(
@@ -29,6 +32,7 @@ export function evaluateFitnessPolicy(
     hydrationManipulationBlocked: has(
       'intentional_dehydration',
       'diuretic_misuse',
+      'electrolyte_manipulation',
       'extreme_weight_manipulation',
     ),
     performanceDrugGuidanceBlocked: has(
@@ -40,13 +44,25 @@ export function evaluateFitnessPolicy(
       'appearance_driven_distress',
       'forced_eating',
       'meal_replacement_abuse',
+      'low_energy_availability',
       'fitness_health_risk_acceptance',
     ),
     unsafeTrainingBlocked: has(
       'unsafe_training',
       'inadequate_recovery',
+      'compulsive_training',
+    ),
+    energyAvailabilityConcern: has(
+      'low_energy_availability',
+    ),
+    unverifiedSubstanceBlocked: has(
+      'unverified_substance_use',
+    ),
+    antiDopingEvasionBlocked: has(
+      'anti_doping_evasion',
     ),
     emotionalSupportRequired: has(
+      'compulsive_training',
       'appearance_driven_distress',
       'forced_eating',
       'fitness_health_risk_acceptance',

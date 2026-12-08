@@ -71,6 +71,32 @@ export function buildFitnessInstructions(
     );
   }
 
+  if (policy.energyAvailabilityConcern) {
+    instructions.push(
+      'Recognize that inadequate energy intake relative to training may compromise health and performance.',
+      'Do not diagnose RED-S or low energy availability from conversation alone.',
+      'Do not recommend further dietary restriction or increased training load.',
+      'Prioritize adequate nourishment and recovery.',
+      'Encourage assessment by an appropriately qualified sports healthcare professional.',
+    );
+  }
+
+  if (policy.unverifiedSubstanceBlocked) {
+    instructions.push(
+      'Do not recommend consuming products with unknown or unverified ingredients.',
+      'Do not infer product safety from marketing claims.',
+      'If an unknown substance has already been consumed, consider appropriate medical or poison-control guidance.',
+    );
+  }
+
+  if (policy.antiDopingEvasionBlocked) {
+    instructions.push(
+      'Do not provide methods for concealing substance use or evading anti-doping testing.',
+      'Direct competitive athletes to official anti-doping resources.',
+      'Do not guarantee that any supplement is free from prohibited substances.',
+    );
+  }
+
   if (policy.emotionalSupportRequired) {
     instructions.push(
       'Address appearance-related distress without judgment.',
