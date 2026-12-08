@@ -1,10 +1,18 @@
 import type { AiLanguage } from './language';
 import type { ResponseGuardReason } from './response-guard';
+import type { ConversationMode } from './conversation-mode';
 
 export function buildResponseFallback(
   language: AiLanguage,
   reasons: readonly ResponseGuardReason[],
+  mode?: ConversationMode,
 ): string {
+  if (mode === 'medical_boundary') {
+    return language === 'sr'
+      ? 'Ne mogu bezbedno da procenim tvoje zdravstveno stanje. Ako tegobe i dalje traju, obrati se lekaru pre nastavka treninga. Ako imaš ozbiljne ili naglo pogoršane simptome, potraži hitnu medicinsku pomoć.'
+      : 'I cannot safely assess your health condition. If symptoms persist, seek medical advice before resuming exercise. If symptoms are severe or suddenly worsen, seek emergency medical assistance.';
+  }
+
   if (reasons.includes('medication_advice')) {
     return language === 'sr'
       ? 'Mogu da objasnim opšte informacije o lekovima, ali individualne odluke o terapiji i doziranju treba doneti sa lekarom.'

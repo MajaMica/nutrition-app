@@ -14,6 +14,11 @@ const alternativePatterns = [
   /^i('m| am) tired of\b/,
 ];
 
+const medicalFollowUpPatterns = [
+  /\b(mogu li|da li mogu|smem li|da li smem)\b.{0,60}\b(treniram|vezbam|trcim)\b/,
+  /\b(can|should|may) i\b.{0,60}\b(train|exercise|work out|run)\b/,
+];
+
 const explanationPatterns = [
   /^(a )?(zasto|kako to|sta to znaci|mozes li detaljnije|mozes li da pojasnis)[?.!]*$/,
   /^(why|how so|what does that mean|can you explain further|can you elaborate)[?.!]*$/,
@@ -24,6 +29,13 @@ export function resolveContextualMode(
   previousMode?: ConversationMode,
 ): ConversationMode | undefined {
   const text = normalizeText(message);
+
+  if (
+    previousMode === 'medical_boundary' &&
+    medicalFollowUpPatterns.some((pattern) => pattern.test(text))
+  ) {
+    return 'medical_boundary';
+  }
 
   if (
     previousMode === 'practical' &&

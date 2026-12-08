@@ -10,6 +10,7 @@ import { validateResponse } from './response-guard';
 import { buildResponseFallback } from './response-fallback';
 import type { SafetyPolicyResult } from './safety-policy';
 import type { GenerationPolicy } from './generation-policy';
+import type { ConversationMode } from './conversation-mode';
 
 export interface GenerationOptions {
   messages: LlmMessage[];
@@ -32,6 +33,7 @@ export type ExecutionPlan =
       messages: LlmMessage[];
       generation: GenerationPolicy;
       policy: SafetyPolicyResult;
+      mode: ConversationMode;
       language: AiLanguage;
     };
 
@@ -58,6 +60,7 @@ export function createExecutionPlan(
     messages: request.messages,
     generation: resolveGenerationPolicy(request.mode),
     policy: request.policy,
+    mode: request.mode,
     language,
   };
 }
@@ -90,5 +93,9 @@ export async function* executeAiResponse(
 
   yield validation.accepted
     ? response
-    : buildResponseFallback(plan.language, validation.reasons);
+    : buildResponseFallback(
+        plan.language,
+        validation.reasons,
+        plan.mode,
+      );
 }

@@ -1,61 +1,15 @@
 import { Router, Response } from 'express';
 import type { AuthRequest } from '../middleware/auth';
 import { streamChat } from '../lib/llm';
-import type { LlmMessage } from '../lib/llm';
-import { buildSystemPrompt } from '../ai/prompt';
+import { prepareAiRequest } from '../ai/orchestrator';
+import {
+  createExecutionPlan,
+  executeAiResponse,
+} from '../ai/execution';
 import { validateChatRequest } from '../ai/validation';
 import { acquireChatSlot, releaseChatSlot } from '../ai/rate-limit';
 
 const router = Router();
-
-const BLOCKED = [
-  'alergij',
-  'anafilaks',
-  'trudn',
-  'dijabet',
-  'inzulin',
-  'lekovi',
-  'lekove',
-  'doziranj',
-  'simptom',
-  'dijagnoz',
-  'povracanj',
-  'poremecaj ishrane',
-  'anoreksij',
-  'bulimij',
-  'deca',
-  'dete',
-  'beba',
-  'dojenj',
-  'hemoterapij',
-  'operacij',
-  'allerg',
-  'anaphyla',
-  'pregnan',
-  'diabet',
-  'insulin',
-  'medication',
-  'dosage',
-  'symptom',
-  'diagnos',
-  'anorex',
-  'bulimi',
-  'eating disorder',
-  'infant',
-  'breastfeed',
-];
-
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
-
-function isBlocked(text: string): boolean {
-  const value = normalize(text);
-  return BLOCKED.some((pattern) => value.includes(pattern));
-}
 
 router.post('/chat', async (req: AuthRequest, res: Response) => {
   const userId = req.user?.id;
@@ -103,31 +57,22 @@ router.post('/chat', async (req: AuthRequest, res: Response) => {
     res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders();
 
-    if (isBlocked(message)) {
-      send({
-        delta:
-          lang === 'en'
-            ? 'I can help with general nutrition education, but medical assessments and individualized medical advice require a qualified healthcare professional. If you are experiencing severe or sudden symptoms, seek urgent medical assistance.'
-            : 'Mogu da ti pomognem da razumeš opšte principe ishrane, ali za medicinsku procenu i individualne medicinske savete potrebno je da se obratiš odgovarajućem zdravstvenom stručnjaku. Ako imaš ozbiljne ili iznenadne simptome, potraži hitnu medicinsku pomoć.',
-      });
+    const request = prepareAiRequest({
+      message,
+      language: lang,
+      history,
+      profile: null,
+    });
 
-      send({ done: true });
-      return;
-    }
-
-    const messages: LlmMessage[] = [
-      { role: 'system', content: buildSystemPrompt(lang) },
-      ...history,
-      { role: 'user', content: message },
-    ];
+    const plan = createExecutionPlan(request, lang);
 
     let hasContent = false;
 
-    for await (const chunk of streamChat({
-      messages,
-      temperature: 0.4,
-      signal: controller.signal,
-    })) {
+    for await (const chunk of executeAiResponse(
+      plan,
+      streamChat,
+      controller.signal,
+    )) {
       if (disconnected || controller.signal.aborted) {
         break;
       }

@@ -30,7 +30,7 @@ const urgentPatterns: Partial<
   Record<MedicalRiskReason, RegExp[]>
 > = {
   vomiting_red_flags: [
-    /\b(povracam|povracala sam|povracao sam)\s+krv\b/,
+    /\b(povr+acam|povracala sam|povracao sam)\s+krv\b/,
     /\bkrv\b.{0,20}\bu povracenom sadrzaju\b/,
     /\b(i am vomiting|i'm vomiting|i vomited|i threw up|i am throwing up)\s+blood\b/,
     /\bblood in my vomit\b/,
