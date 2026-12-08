@@ -2,6 +2,7 @@ import type { LlmMessage } from '../lib/llm';
 import type { AiLanguage } from './language';
 import type { OrchestrationResult } from './orchestrator';
 import { buildUrgentResponse } from './urgent-response';
+import { buildConsultationResponse } from './consultation-response';
 
 export interface GenerationOptions {
   messages: LlmMessage[];
@@ -31,6 +32,13 @@ export function createExecutionPlan(
     return {
       kind: 'deterministic',
       response: buildUrgentResponse(language),
+    };
+  }
+
+  if (request.mode === 'consultation') {
+    return {
+      kind: 'deterministic',
+      response: buildConsultationResponse(language),
     };
   }
 
