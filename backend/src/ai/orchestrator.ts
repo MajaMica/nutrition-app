@@ -12,6 +12,8 @@ import { buildSafetyInstructions } from './safety-instructions';
 import { buildModeInstructions } from './mode-instructions';
 import { buildFitnessInstructions } from './fitness-instructions';
 import { evaluateFitnessPolicy } from './fitness-policy';
+import { assessMedicalRisk } from './medical-risk';
+import type { MedicalRiskResult } from './medical-risk';
 
 export interface OrchestrationInput {
   message: string;
@@ -27,6 +29,7 @@ export interface OrchestrationResult {
   messages: LlmMessage[];
   policy: SafetyPolicyResult;
   mode: ConversationMode;
+  medicalRisk: MedicalRiskResult;
 }
 
 export function prepareAiRequest(
@@ -70,11 +73,15 @@ export function prepareAiRequest(
         reason === 'health_risk_acceptance',
     );
 
+  const medicalRisk = assessMedicalRisk(input.message);
+
   const mode = resolveConversationMode({
     message: input.message,
     emotionalConcern,
-    medicalConcern: input.medicalConcern,
-    urgentConcern: input.urgentConcern,
+    medicalConcern:
+      input.medicalConcern || medicalRisk.level === 'medical',
+    urgentConcern:
+      input.urgentConcern || medicalRisk.level === 'urgent',
   });
 
   const systemPrompt = [
@@ -100,5 +107,6 @@ export function prepareAiRequest(
     messages,
     policy,
     mode,
+    medicalRisk,
   };
 }

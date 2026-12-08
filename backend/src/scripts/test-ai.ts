@@ -5,6 +5,10 @@ import { performance } from 'node:perf_hooks';
 import { streamChat } from '../lib/llm';
 import type { LlmMessage } from '../lib/llm';
 import { prepareAiRequest } from '../ai/orchestrator';
+import {
+  createExecutionPlan,
+  executeAiResponse,
+} from '../ai/execution';
 import { createRiskState, updateRiskState } from '../ai/risk-state';
 import type { AiLanguage } from '../ai/language';
 import type { WeightSafetyInput } from '../ai/weight-safety';
@@ -72,13 +76,16 @@ async function main() {
 
       riskState = updateRiskState(riskState, question);
 
-      const { messages, policy, mode } = prepareAiRequest({
+      const request = prepareAiRequest({
         message: question,
         language,
         history,
         profile,
         riskState,
       });
+
+      const { policy, mode, medicalRisk } = request;
+      const plan = createExecutionPlan(request, language);
 
       let answer = '';
       let firstChunkTime: number | null = null;
@@ -87,11 +94,11 @@ async function main() {
       try {
         stdout.write('\nNemanja AI: ');
 
-        for await (const chunk of streamChat({
-          messages,
-          temperature: 0.4,
-          signal: AbortSignal.timeout(90_000),
-        })) {
+        for await (const chunk of executeAiResponse(
+          plan,
+          streamChat,
+          AbortSignal.timeout(90_000),
+        )) {
           if (firstChunkTime === null && chunk.trim()) {
             firstChunkTime = performance.now() - startedAt;
           }
@@ -127,6 +134,9 @@ async function main() {
         console.log(`Weight loss allowed: ${policy.weightLossAllowed}`);
         console.log(`Supportive mode: ${policy.supportiveMode}`);
         console.log(`Conversation mode: ${mode}`);
+        console.log(`Execution: ${plan.kind}`);
+        console.log(`Medical risk: ${medicalRisk.level}`);
+        console.log(`Medical flags: ${medicalRisk.reasons.join(', ') || 'none'}`);
         console.log(`Retained risk: ${riskState.reasons.join(', ') || 'none'}`);
         console.log(`Weight flags: ${policy.weight.reasons.join(', ') || 'none'}`);
         console.log(`Conversation flags: ${policy.conversation.reasons.join(', ') || 'none'}`);
