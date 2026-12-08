@@ -3,10 +3,18 @@ import type { AiLanguage } from './language';
 import type { OrchestrationResult } from './orchestrator';
 import { buildUrgentResponse } from './urgent-response';
 import { buildConsultationResponse } from './consultation-response';
+import { resolveGenerationPolicy } from './generation-policy';
+import { streamWithRetry } from './provider-resilience';
+import { collectResponse } from './response-buffer';
+import { validateResponse } from './response-guard';
+import { buildResponseFallback } from './response-fallback';
+import type { SafetyPolicyResult } from './safety-policy';
+import type { GenerationPolicy } from './generation-policy';
 
 export interface GenerationOptions {
   messages: LlmMessage[];
   temperature?: number;
+  maxTokens?: number;
   signal?: AbortSignal;
 }
 
@@ -22,6 +30,9 @@ export type ExecutionPlan =
   | {
       kind: 'llm';
       messages: LlmMessage[];
+      generation: GenerationPolicy;
+      policy: SafetyPolicyResult;
+      language: AiLanguage;
     };
 
 export function createExecutionPlan(
@@ -45,6 +56,9 @@ export function createExecutionPlan(
   return {
     kind: 'llm',
     messages: request.messages,
+    generation: resolveGenerationPolicy(request.mode),
+    policy: request.policy,
+    language,
   };
 }
 
@@ -60,12 +74,21 @@ export async function* executeAiResponse(
     return;
   }
 
-  for await (const chunk of provider({
-    messages: plan.messages,
-    temperature: 0.4,
+  const response = await collectResponse(
+    streamWithRetry(provider, {
+      messages: plan.messages,
+      temperature: plan.generation.temperature,
+      maxTokens: plan.generation.maxTokens,
+      signal,
+    }),
     signal,
-  })) {
-    signal?.throwIfAborted();
-    yield chunk;
-  }
+  );
+
+  signal?.throwIfAborted();
+
+  const validation = validateResponse(response, plan.policy);
+
+  yield validation.accepted
+    ? response
+    : buildResponseFallback(plan.language, validation.reasons);
 }

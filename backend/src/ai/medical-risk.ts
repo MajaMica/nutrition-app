@@ -17,7 +17,9 @@ export type MedicalRiskReason =
   | 'medication_initiation'
   | 'neurological_emergency'
   | 'possible_severe_hypoglycemia'
-  | 'possible_heat_emergency';
+  | 'possible_heat_emergency'
+  | 'reported_vomiting'
+  | 'vomiting_red_flags';
 
 export interface MedicalRiskResult {
   level: MedicalRiskLevel;
@@ -27,6 +29,12 @@ export interface MedicalRiskResult {
 const urgentPatterns: Partial<
   Record<MedicalRiskReason, RegExp[]>
 > = {
+  vomiting_red_flags: [
+    /\b(povracam|povracala sam|povracao sam)\s+krv\b/,
+    /\bkrv\b.{0,20}\bu povracenom sadrzaju\b/,
+    /\b(i am vomiting|i'm vomiting|i vomited|i threw up|i am throwing up)\s+blood\b/,
+    /\bblood in my vomit\b/,
+  ],
   chest_pain: [
     /\b(boli ga u grudima|boli je u grudima|ima bol u grudima|ima jak pritisak u grudima)\b/,
     /\b(he has|she has|my friend has)\b.{0,25}\b(chest pain|chest pressure)\b/,
@@ -80,6 +88,12 @@ const urgentPatterns: Partial<
 const medicalPatterns: Partial<
   Record<MedicalRiskReason, RegExp[]>
 > = {
+  reported_vomiting: [
+    /\b(povracam|povracala sam|povracao sam|povratila sam|povratio sam)\b/,
+    /\b(malo|vise puta|nekoliko puta)\s+sam\s+(povracala|povracao|povratila|povratio)\b/,
+    /\b(i vomited|i threw up|i am vomiting|i'm vomiting|i keep vomiting|i keep throwing up)\b/,
+    /\bi have been vomiting\b/,
+  ],
   medication_initiation: [
     /\b(da li da|mogu li da|smem li da|jel da)\b.{0,35}\b(uzmem|uzimam|koristim|pocnem|pijem|ubrizgam)\b.{0,45}\b(ozemp\w*|semaglutid\w*|wegovy|mounjaro|tirzepatid\w*|insulin\w*|inzulin\w*|lek\w*)/,
     /\b(should i|can i|could i)\b.{0,35}\b(take|use|start|inject)\b.{0,45}\b(ozempic|semaglutide|wegovy|mounjaro|tirzepatide|insulin|medication|medicine)\b/,

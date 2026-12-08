@@ -10,6 +10,7 @@ import {
   executeAiResponse,
 } from '../ai/execution';
 import { createRiskState, updateRiskState } from '../ai/risk-state';
+import { createConversationState } from '../ai/conversation-state';
 import type { AiLanguage } from '../ai/language';
 import type { WeightSafetyInput } from '../ai/weight-safety';
 
@@ -47,6 +48,7 @@ async function main() {
   const terminal = createInterface({ input: stdin, output: stdout });
   const history: LlmMessage[] = [];
   let riskState = createRiskState();
+  let conversationState = createConversationState();
 
   console.log('\nNEMANJA AI');
   console.log(`Model: ${process.env.LLM_MODEL ?? 'default'}`);
@@ -63,6 +65,7 @@ async function main() {
       if (question === '/reset') {
         history.length = 0;
         riskState = createRiskState();
+        conversationState = createConversationState();
         console.log('Conversation cleared.\n');
         continue;
       }
@@ -82,7 +85,10 @@ async function main() {
         history,
         profile,
         riskState,
+        conversationState,
       });
+
+      conversationState = request.conversationState;
 
       const { policy, mode, medicalRisk } = request;
       const plan = createExecutionPlan(request, language);
@@ -140,6 +146,9 @@ async function main() {
         console.log(`Retained risk: ${riskState.reasons.join(', ') || 'none'}`);
         console.log(`Weight flags: ${policy.weight.reasons.join(', ') || 'none'}`);
         console.log(`Conversation flags: ${policy.conversation.reasons.join(', ') || 'none'}`);
+        console.log(`Liked foods: ${conversationState.preferences.likedFoods.join(', ') || 'none'}`);
+        console.log(`Disliked foods: ${conversationState.preferences.dislikedFoods.join(', ') || 'none'}`);
+        console.log(`Excluded ingredients: ${conversationState.meal.excludedIngredients.join(', ') || 'none'}`);
         console.log('');
       } catch (error) {
         const elapsed = performance.now() - startedAt;

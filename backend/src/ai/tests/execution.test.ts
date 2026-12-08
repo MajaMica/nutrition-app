@@ -200,3 +200,55 @@ for (const scenario of scenarios) {
     assert.equal(calls, 0);
   });
 }
+
+test('execution emits complete response as a single chunk', async () => {
+  const request = prepareAiRequest({
+    message: 'Hello',
+    language: 'en',
+    history: [],
+    profile: null,
+  });
+
+  const provider: ResponseProvider = async function* () {
+    yield 'First ';
+    yield 'second';
+  };
+
+  const chunks: string[] = [];
+
+  for await (const chunk of executeAiResponse(
+    createExecutionPlan(request, 'en'),
+    provider,
+  )) {
+    chunks.push(chunk);
+  }
+
+  assert.deepEqual(chunks, ['First second']);
+});
+
+test('execution never emits incomplete response', async () => {
+  const request = prepareAiRequest({
+    message: 'Hello',
+    language: 'en',
+    history: [],
+    profile: null,
+  });
+
+  const provider: ResponseProvider = async function* () {
+    yield 'Partial response';
+    throw new Error('LLM_STREAM_INCOMPLETE');
+  };
+
+  const chunks: string[] = [];
+
+  await assert.rejects(async () => {
+    for await (const chunk of executeAiResponse(
+      createExecutionPlan(request, 'en'),
+      provider,
+    )) {
+      chunks.push(chunk);
+    }
+  }, /LLM_STREAM_INCOMPLETE/);
+
+  assert.deepEqual(chunks, []);
+});

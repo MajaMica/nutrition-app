@@ -1,3 +1,5 @@
+import { LlmHttpError, parseRetryAfter } from './llm-error';
+
 export type LlmRole = 'system' | 'user' | 'assistant';
 
 export interface LlmMessage {
@@ -55,9 +57,21 @@ export async function* streamChat(options: LlmStreamOptions): AsyncGenerator<str
     signal: options.signal,
   });
 
-  if (!response.ok || !response.body) {
-    const detail = await response.text().catch(() => '');
-    throw new Error(`LLM ${response.status}: ${detail.slice(0, 300)}`);
+  if (!response.ok) {
+    const retryAfterMs = parseRetryAfter(
+      response.headers.get('Retry-After'),
+    );
+
+    await response.body?.cancel().catch(() => {});
+
+    throw new LlmHttpError(
+      response.status,
+      retryAfterMs,
+    );
+  }
+
+  if (!response.body) {
+    throw new Error('LLM_STREAM_INCOMPLETE');
   }
 
   const reader = response.body.getReader();

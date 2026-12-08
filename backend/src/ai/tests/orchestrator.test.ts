@@ -1,3 +1,4 @@
+import { buildModeInstructions } from '../mode-instructions';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { prepareAiRequest } from '../orchestrator';
@@ -133,7 +134,7 @@ for (const scenario of scenarios) {
     assert.ok(prompt.includes('SERVER SAFETY POLICY'));
     assert.ok(prompt.includes('CURRENT CONVERSATION MODE'));
     assert.ok(prompt.includes('Do not provide individualized weight-loss strategies.'));
-    assert.ok(prompt.includes('Answer the practical question directly.'));
+    assert.ok(prompt.includes(buildModeInstructions('practical')));
   });
 }
 

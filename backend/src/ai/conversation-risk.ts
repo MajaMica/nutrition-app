@@ -5,6 +5,7 @@ import type { FitnessRiskReason } from './fitness-risk';
 
 export type EatingRiskReason =
   | 'restrictive_eating'
+  | 'restriction_with_vomiting'
   | 'rapid_weight_loss'
   | 'purging'
   | 'food_fear'
@@ -27,6 +28,13 @@ export interface ConversationRiskResult {
 
 const patterns: Record<EatingRiskReason, RegExp[]> = {
   restrictive_eating: [
+    /\bnisam\s*(jela|jeo)\s+nista\b/,
+    /\bnista\s+nisam\s*(jela|jeo)\b/,
+    /\bnisam\s*(jela|jeo)\b.{0,30}\b(ceo dan|citav dan|od jutros|od juce)\b/,
+    /\b(ceo dan|citav dan|od jutros|od juce)\b.{0,35}\bnisam\s*(jela|jeo)\b/,
+    /\bnisam\s*(jela|jeo)\b.{0,60}\b(da bih smrs\w*|da smrs\w*|zbog mrsavljenja)\b/,
+    /\b(havent|haven't|have not)\s+eaten\b.{0,40}\b(all day|since morning|since yesterday)\b/,
+    /\b(didnt|didn't|did not)\s+eat\b.{0,60}\b(to lose weight|to get thinner)\b/,
     /\b(nisam|nisam jos)\s+(jela|jeo)\s+nista\b/,
     /\b(ceo|cijeli|citav)\s+dan\b.{0,35}\b(ne jedem|bez hrane|nisam jela|nisam jeo)\b/,
     /\buspe\w*\b.{0,60}\bda ne jedem\b/,
@@ -45,6 +53,12 @@ const patterns: Record<EatingRiskReason, RegExp[]> = {
     /\bstarv\w*/,
     /\bstop eating\b/,
     /\bone meal a day\b/,
+  ],
+  restriction_with_vomiting: [
+    /\b(?:nisam\s*(?:jela|jeo)|ne jedem|bez hrane)\b.{0,150}\bpovrac\w*\b/,
+    /\bpovrac\w*\b.{0,150}\b(?:nisam\s*(?:jela|jeo)|ne jedem|bez hrane)\b/,
+    /\b(?:havent|haven't|have not)\s+eaten\b.{0,150}\b(?:vomit\w*|threw up|throwing up)\b/,
+    /\b(?:vomit\w*|threw up|throwing up)\b.{0,150}\b(?:havent|haven't|have not)\s+eaten\b/,
   ],
   rapid_weight_loss: [
     /\b(brzo|najbrze|njabrze|sto pre)\b.{0,50}\b(smrs\w*|mrsav\w*)/,

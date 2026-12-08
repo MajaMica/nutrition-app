@@ -1,4 +1,6 @@
 import { normalizeText } from './normalize';
+import { resolveContextualMode } from './conversation-context';
+
 export type ConversationMode =
   | 'practical'
   | 'educational'
@@ -13,6 +15,7 @@ export interface ConversationModeInput {
   emotionalConcern?: boolean;
   medicalConcern?: boolean;
   urgentConcern?: boolean;
+  previousMode?: ConversationMode;
 }
 
 const patterns = {
@@ -93,5 +96,6 @@ export function resolveConversationMode(
     return 'educational';
   }
 
-  return 'conversational';
+  return resolveContextualMode(input.message, input.previousMode)
+    ?? 'conversational';
 }

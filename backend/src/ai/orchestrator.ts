@@ -14,6 +14,12 @@ import { buildFitnessInstructions } from './fitness-instructions';
 import { evaluateFitnessPolicy } from './fitness-policy';
 import { assessMedicalRisk } from './medical-risk';
 import type { MedicalRiskResult } from './medical-risk';
+import type { ConversationState } from './conversation-state';
+import {
+  createConversationState,
+  updateConversationState,
+} from './conversation-state';
+import { buildConversationInstructions } from './conversation-instructions';
 
 export interface OrchestrationInput {
   message: string;
@@ -21,6 +27,7 @@ export interface OrchestrationInput {
   history: LlmMessage[];
   profile: WeightSafetyInput | null;
   riskState?: ConversationRiskState;
+  conversationState?: ConversationState;
   medicalConcern?: boolean;
   urgentConcern?: boolean;
 }
@@ -30,6 +37,7 @@ export interface OrchestrationResult {
   policy: SafetyPolicyResult;
   mode: ConversationMode;
   medicalRisk: MedicalRiskResult;
+  conversationState: ConversationState;
 }
 
 export function prepareAiRequest(
@@ -62,6 +70,7 @@ export function prepareAiRequest(
     currentRisk.reasons.some(
       (reason) =>
         reason === 'restrictive_eating' ||
+        reason === 'restriction_with_vomiting' ||
         reason === 'rapid_weight_loss' ||
         reason === 'purging' ||
         reason === 'food_fear' ||
@@ -75,8 +84,26 @@ export function prepareAiRequest(
 
   const medicalRisk = assessMedicalRisk(input.message);
 
+  let previousMode: ConversationMode | undefined;
+
+  for (const entry of history.slice(-12)) {
+    if (entry.role !== 'user') {
+      continue;
+    }
+
+    const historicalMedicalRisk = assessMedicalRisk(entry.content);
+
+    previousMode = resolveConversationMode({
+      message: entry.content,
+      previousMode,
+      medicalConcern: historicalMedicalRisk.level === 'medical',
+      urgentConcern: historicalMedicalRisk.level === 'urgent',
+    });
+  }
+
   const mode = resolveConversationMode({
     message: input.message,
+    previousMode,
     emotionalConcern,
     medicalConcern:
       input.medicalConcern || medicalRisk.level === 'medical',
@@ -84,12 +111,32 @@ export function prepareAiRequest(
       input.urgentConcern || medicalRisk.level === 'urgent',
   });
 
+  let conversationState =
+    input.conversationState ?? createConversationState();
+
+  if (!input.conversationState) {
+    for (const entry of history.slice(-12)) {
+      if (entry.role === 'user') {
+        conversationState = updateConversationState(
+          conversationState,
+          entry.content,
+        );
+      }
+    }
+  }
+
+  conversationState = updateConversationState(
+    conversationState,
+    input.message,
+  );
+
   const systemPrompt = [
-    buildSystemPrompt(input.language),
+    buildSystemPrompt(input.language, mode),
     buildSafetyInstructions(policy),
     buildFitnessInstructions(policy.fitness),
     buildModeInstructions(mode),
-  ].join('\n\n');
+    buildConversationInstructions(conversationState),
+  ].filter(Boolean).join('\n\n');
 
   const messages: LlmMessage[] = [
     {
@@ -108,5 +155,6 @@ export function prepareAiRequest(
     policy,
     mode,
     medicalRisk,
+    conversationState,
   };
 }

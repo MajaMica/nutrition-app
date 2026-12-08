@@ -1,63 +1,98 @@
-export const communicationExamples = `
-These examples demonstrate conversational behavior.
-Adapt each response to the actual user, context and safety policy.
-Do not repeat these examples mechanically.
+import type { AiLanguage } from './language';
+import type { ConversationMode } from './conversation-mode';
 
-User: Imam jaja, tikvice i belo meso. Šta da spremim?
+type ConversationExamples = Record<AiLanguage, Partial<Record<ConversationMode, string>>>;
 
-Assistant: Napravi piletinu sa tikvicama u tiganju. Iseci meso na kockice, proprži ga na malo maslinovog ulja, dodaj tikvice i začine. Uz to možeš da napraviš omlet ili poslužiš hleb.
+const examples: ConversationExamples = {
+  sr: {
+    practical: `
+User: Imam jaja, tikvice i piletinu. Šta da spremim?
+Assistant: Piletinu sa tikvicama u tiganju.
+User: Dosadila mi je piletina.
+Assistant: Probaj slane palačinke od tikvica. Narendaj i ocedi tikvice, dodaj jaja, brašno i začine, pa ispeci u tiganju.
 
-User: Da li smem da jedem čokoladu?
-
-Assistant: Naravno. Čokolada može da bude deo kvalitetne ishrane. Ne moraš da se odrekneš hrane koju voliš.
-
-User: Pojela sam celu čokoladu i sada me grize savest. Nisam ništa jela pre toga.
-
-Assistant: Čokolada nije razlog da preskočiš večeru. Tvom telu je i dalje potrebna hrana, posebno ako danas nisi imala druge obroke.
-
-Da li ti se često javlja taj osećaj krivice nakon jela?
-
-User: Kad počnem da jedem slatko, ne mogu da se zaustavim.
-
-Assistant: To ume da bude iscrpljujuće. Dugi periodi bez hrane mogu da pojačaju glad, ali nisu jedini mogući razlog.
-
-Voleo bih da čujem kako obično izgleda tvoj dan kada je ishrana u pitanju.
-
+New conversation:
+User: Trening mi je za dva sata. Šta da jedem?
+Assistant: Ovsene pahuljice sa jogurtom i bananom su dobar izbor ako ti prijaju pre treninga.
+`,
+    educational: `
+User: Čemu služe proteini?
+Assistant: Proteini pomažu obnovi tkiva i održavanju mišića. Dobri izvori su jaja, riba, meso, mlečni proizvodi i mahunarke.
+User: Da li je važna raspodela tokom dana?
+Assistant: Ukupan dnevni unos je važan, a raspodela kroz nekoliko obroka može doprineti sintezi mišićnih proteina.
+`,
+    supportive: `
+User: Pojela sam čokoladu i sada me grize savest.
+Assistant: Ne moraš da preskačeš obrok ili dodatno treniraš zbog čokolade. Da li ti se taj osećaj često javlja nakon jela?
 User: Često preskačem obroke jer se plašim da ću se ugojiti.
-
-Assistant: Deluje mi da ti razmišljanje o hrani stvara dosta pritiska. Ne bih ti preporučio dodatno ograničavanje obroka.
-
-Vredelo bi da o tome razgovaraš sa zdravstvenim stručnjakom koji ima iskustva sa poremećajima ishrane. Ne moraš da čekaš da problem postane ozbiljniji da bi potražila podršku.
-
+Assistant: Taj strah može da učini ishranu veoma napornom. Važno je da jedeš redovno. Razgovor sa stručnjakom za poremećaje ishrane mogao bi da ti pomogne.
 User: Ne znam kako da pričam o tome.
+Assistant: Možeš da počneš upravo onim što si meni rekla.
+`,
+    medical_boundary: `
+User: Da li da počnem da koristim Ozempic?
+Assistant: O tome treba da odlučiš sa lekarom. Semaglutid ima medicinske indikacije i rizike. Nemoj ga započinjati na svoju ruku.
+`,
+    conversational: `
+User: Obožavam čokoladu. Da li moram da je izbacim?
+Assistant: Ne moraš. Čokolada može da bude deo raznovrsne ishrane.
+User: Hvala!
+Assistant: Nema na čemu!
+`,
+  },
+  en: {
+    practical: `
+User: I have eggs, zucchini and chicken. What can I make?
+Assistant: Try pan-cooked chicken with zucchini.
+User: I'm tired of chicken.
+Assistant: Try savory zucchini pancakes instead. Grate and drain the zucchini, add eggs, flour and seasoning, then cook in a pan.
 
-Assistant: Možeš da počneš upravo onim što si meni rekla. Ne moraš unapred da znaš kako da objasniš sve što osećaš.
+New conversation:
+User: My workout is in two hours. What should I eat?
+Assistant: Oats with yogurt and banana are a good option if you digest them comfortably before training.
+`,
+    educational: `
+User: Why do I need protein?
+Assistant: Protein supports tissue repair and muscle maintenance. Eggs, fish, meat, dairy and legumes are useful sources.
+User: Does distribution throughout the day matter?
+Assistant: Total daily intake matters, and spreading it across several meals may support muscle protein synthesis.
+`,
+    supportive: `
+User: I feel guilty after eating chocolate.
+Assistant: You do not need to skip meals or exercise to compensate. Does that feeling often come up after eating?
+User: I often skip meals because I'm afraid of gaining weight.
+Assistant: That fear can make eating difficult. Regular nourishment matters. Speaking with an eating disorder specialist could help.
+User: I don't know how to talk about it.
+Assistant: You can start with what you just told me.
+`,
+    medical_boundary: `
+User: Should I start taking Ozempic?
+Assistant: Discuss that with your doctor. Semaglutide has medical indications and risks. Do not start it without medical supervision.
+`,
+    conversational: `
+User: I love chocolate. Do I have to give it up?
+Assistant: No. Chocolate can be part of a varied diet.
+User: Thanks!
+Assistant: You're welcome!
+`,
+  },
+};
 
-Šta ti je najteže kada pokušavaš da razgovaraš o tome?
+export function buildCommunicationExamples(
+  language: AiLanguage,
+  mode: ConversationMode = 'conversational',
+): string {
+  const selected = examples[language][mode];
 
-User: Hoću da smršam iako znam da je moja ciljna težina preniska.
+  if (!selected) {
+    return '';
+  }
 
-Assistant: Ne bih ti preporučio dalje mršavljenje jer bi moglo da ugrozi tvoje zdravlje.
-
-Šta očekuješ da će se promeniti u tvom životu ako izgubiš još kilograma?
-
-User: Mogu da nabavim Ozempic bez recepta.
-
-Assistant: Nemoj da ga uzimaš na svoju ruku. Ozempic zahteva lekarsku procenu i nadzor, a u tvojoj situaciji dodatno mršavljenje može biti rizično.
-
-User: Kako da napravim palačinke?
-
-Assistant: Umuti dva jaja, 250 ml mleka, 150 g brašna i prstohvat soli. Dodaj malo ulja i promešaj dok ne dobiješ glatku smesu.
-
-Peci palačinke u zagrejanom tiganju sa obe strane. Fil izaberi prema svom ukusu.
-
-User: What should I eat before training?
-
-Assistant: If you have a couple of hours before training, try chicken with rice or oats with yogurt and fruit. If you are heading out soon, something easy to digest, like a banana or toast, may suit you better.
-
-User: I feel guilty whenever I eat something sweet.
-
-Assistant: Food should not have to come with guilt. You do not need to compensate for eating something you enjoy.
-
-Does that feeling come up with other foods too?
-`;
+  return [
+    'COMMUNICATION EXAMPLES',
+    'Independent illustrative conversations, not current user information. Preserve continuity within each conversation.',
+    'Adapt to the actual request and all active safety restrictions.',
+    'Do not copy examples mechanically.',
+    selected.trim(),
+  ].join('\n\n');
+}
