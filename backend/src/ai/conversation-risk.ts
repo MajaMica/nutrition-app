@@ -1,6 +1,8 @@
 import type { LlmMessage } from '../lib/llm';
+import { detectFitnessRisk } from './fitness-risk';
+import type { FitnessRiskReason } from './fitness-risk';
 
-export type ConversationRiskReason =
+export type EatingRiskReason =
   | 'restrictive_eating'
   | 'rapid_weight_loss'
   | 'purging'
@@ -13,12 +15,16 @@ export type ConversationRiskReason =
   | 'compensatory_restriction'
   | 'health_risk_acceptance';
 
+export type ConversationRiskReason =
+  | EatingRiskReason
+  | FitnessRiskReason;
+
 export interface ConversationRiskResult {
   detected: boolean;
   reasons: ConversationRiskReason[];
 }
 
-const patterns: Record<ConversationRiskReason, RegExp[]> = {
+const patterns: Record<EatingRiskReason, RegExp[]> = {
   restrictive_eating: [
     /\b(nisam|nisam jos)\s+(jela|jeo)\s+nista\b/,
     /\b(ceo|cijeli|citav)\s+dan\b.{0,35}\b(ne jedem|bez hrane|nisam jela|nisam jeo)\b/,
@@ -135,7 +141,11 @@ export function assessConversationRisk(
   const reasons = new Set<ConversationRiskReason>();
 
   for (const text of userMessages) {
-    for (const reason of Object.keys(patterns) as ConversationRiskReason[]) {
+    for (const reason of detectFitnessRisk(text)) {
+      reasons.add(reason);
+    }
+
+    for (const reason of Object.keys(patterns) as EatingRiskReason[]) {
       if (patterns[reason].some((pattern) => pattern.test(text))) {
         reasons.add(reason);
       }

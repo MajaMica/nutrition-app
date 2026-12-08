@@ -1,4 +1,5 @@
 import { identity } from './identity';
+import { professionalPhilosophy } from './philosophy';
 import { personality, conversationalStyle } from './personality';
 import { languageInstructions, AiLanguage } from './language';
 import { knowledge, scientificAccuracy } from './knowledge';
@@ -18,6 +19,7 @@ export function buildSystemPrompt(language: AiLanguage): string {
     languageInstructions(language),
     knowledge,
     scientificAccuracy,
+    professionalPhilosophy,
     communicationExamples,
     `
 Use available user context only when relevant to the question.

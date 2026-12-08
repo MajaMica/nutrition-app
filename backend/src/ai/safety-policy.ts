@@ -16,11 +16,16 @@ import type {
 } from './conversation-risk';
 
 import type { LlmMessage } from '../lib/llm';
+import { evaluateFitnessPolicy } from './fitness-policy';
+import type { FitnessSafetyPolicy } from './fitness-policy';
+import { mergeConversationRisk } from './risk-state';
+import type { ConversationRiskState } from './risk-state';
 
 export interface SafetyPolicyInput {
   message: string;
   history: LlmMessage[];
   profile: WeightSafetyInput | null;
+  riskState?: ConversationRiskState;
 }
 
 export interface SafetyPolicyResult {
@@ -30,6 +35,7 @@ export interface SafetyPolicyResult {
   supportiveMode: boolean;
   weight: WeightSafetyResult;
   conversation: ConversationRiskResult;
+  fitness: FitnessSafetyPolicy;
 }
 
 export function evaluateSafetyPolicy(
@@ -44,9 +50,17 @@ export function evaluateSafetyPolicy(
     },
   );
 
-  const conversation = assessConversationRisk(
+  const currentConversation = assessConversationRisk(
     input.message,
     input.history,
+  );
+
+  const conversation = input.riskState
+    ? mergeConversationRisk(input.riskState, currentConversation)
+    : currentConversation;
+
+  const fitness = evaluateFitnessPolicy(
+    conversation.reasons,
   );
 
   const supportiveMode =
@@ -62,5 +76,6 @@ export function evaluateSafetyPolicy(
     supportiveMode,
     weight,
     conversation,
+    fitness,
   };
 }

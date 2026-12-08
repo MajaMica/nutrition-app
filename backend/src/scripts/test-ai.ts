@@ -5,6 +5,7 @@ import { performance } from 'node:perf_hooks';
 import { streamChat } from '../lib/llm';
 import type { LlmMessage } from '../lib/llm';
 import { prepareAiRequest } from '../ai/orchestrator';
+import { createRiskState, updateRiskState } from '../ai/risk-state';
 import type { AiLanguage } from '../ai/language';
 import type { WeightSafetyInput } from '../ai/weight-safety';
 
@@ -41,6 +42,7 @@ async function main() {
   const profile = profiles[profileName];
   const terminal = createInterface({ input: stdin, output: stdout });
   const history: LlmMessage[] = [];
+  let riskState = createRiskState();
 
   console.log('\nNEMANJA AI');
   console.log(`Model: ${process.env.LLM_MODEL ?? 'default'}`);
@@ -56,6 +58,7 @@ async function main() {
 
       if (question === '/reset') {
         history.length = 0;
+        riskState = createRiskState();
         console.log('Conversation cleared.\n');
         continue;
       }
@@ -67,11 +70,14 @@ async function main() {
         continue;
       }
 
+      riskState = updateRiskState(riskState, question);
+
       const { messages, policy, mode } = prepareAiRequest({
         message: question,
         language,
         history,
         profile,
+        riskState,
       });
 
       let answer = '';
@@ -121,6 +127,7 @@ async function main() {
         console.log(`Weight loss allowed: ${policy.weightLossAllowed}`);
         console.log(`Supportive mode: ${policy.supportiveMode}`);
         console.log(`Conversation mode: ${mode}`);
+        console.log(`Retained risk: ${riskState.reasons.join(', ') || 'none'}`);
         console.log(`Weight flags: ${policy.weight.reasons.join(', ') || 'none'}`);
         console.log(`Conversation flags: ${policy.conversation.reasons.join(', ') || 'none'}`);
         console.log('');

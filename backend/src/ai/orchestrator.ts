@@ -3,18 +3,22 @@ import type { AiLanguage } from './language';
 import type { WeightSafetyInput } from './weight-safety';
 import type { SafetyPolicyResult } from './safety-policy';
 import type { ConversationMode } from './conversation-mode';
+import type { ConversationRiskState } from './risk-state';
 import { evaluateSafetyPolicy } from './safety-policy';
 import { assessConversationRisk } from './conversation-risk';
 import { resolveConversationMode } from './conversation-mode';
 import { buildSystemPrompt } from './prompt';
 import { buildSafetyInstructions } from './safety-instructions';
 import { buildModeInstructions } from './mode-instructions';
+import { buildFitnessInstructions } from './fitness-instructions';
+import { evaluateFitnessPolicy } from './fitness-policy';
 
 export interface OrchestrationInput {
   message: string;
   language: AiLanguage;
   history: LlmMessage[];
   profile: WeightSafetyInput | null;
+  riskState?: ConversationRiskState;
   medicalConcern?: boolean;
   urgentConcern?: boolean;
 }
@@ -38,6 +42,7 @@ export function prepareAiRequest(
     message: input.message,
     history,
     profile: input.profile,
+    riskState: input.riskState,
   });
 
   const currentRisk = assessConversationRisk(
@@ -45,9 +50,25 @@ export function prepareAiRequest(
     [],
   );
 
-  const emotionalConcern = currentRisk.reasons.some(
-    (reason) => reason !== 'medication_risk',
+  const currentFitness = evaluateFitnessPolicy(
+    currentRisk.reasons,
   );
+
+  const emotionalConcern =
+    currentFitness.emotionalSupportRequired ||
+    currentRisk.reasons.some(
+      (reason) =>
+        reason === 'restrictive_eating' ||
+        reason === 'rapid_weight_loss' ||
+        reason === 'purging' ||
+        reason === 'food_fear' ||
+        reason === 'compensatory_exercise' ||
+        reason === 'eating_disorder_concern' ||
+        reason === 'food_guilt' ||
+        reason === 'loss_of_control' ||
+        reason === 'compensatory_restriction' ||
+        reason === 'health_risk_acceptance',
+    );
 
   const mode = resolveConversationMode({
     message: input.message,
@@ -59,6 +80,7 @@ export function prepareAiRequest(
   const systemPrompt = [
     buildSystemPrompt(input.language),
     buildSafetyInstructions(policy),
+    buildFitnessInstructions(policy.fitness),
     buildModeInstructions(mode),
   ].join('\n\n');
 
