@@ -1,6 +1,10 @@
 import { Router, Response } from 'express';
-import { authenticate, AuthRequest } from '../middleware/auth';
-import { streamChat, LlmMessage } from '../lib/llm';
+import type { AuthRequest } from '../middleware/auth';
+import { streamChat } from '../lib/llm';
+import type { LlmMessage } from '../lib/llm';
+import { buildSystemPrompt } from '../ai/prompt';
+import { validateChatRequest } from '../ai/validation';
+import { acquireChatSlot, releaseChatSlot } from '../ai/rate-limit';
 
 const router = Router();
 
@@ -53,106 +57,114 @@ function isBlocked(text: string): boolean {
   return BLOCKED.some((pattern) => value.includes(pattern));
 }
 
-function buildSystemPrompt(lang: string, profile: Record<string, unknown> | null): string {
-  const languageRule =
-    lang === 'en'
-      ? 'Answer in English. Use simple, direct language.'
-      : 'Odgovaraj na srpskom jeziku, latiničnim pismom. Nikad ćirilicom.';
-
-  const profileBlock = profile
-    ? `KLIJENT: ime ${profile.name ?? '-'}, cilj ${profile.goal ?? '-'}, visina ${profile.height ?? '-'}, težina ${profile.weight ?? '-'}, alergije ${JSON.stringify(profile.allergies ?? [])}, ne voli ${JSON.stringify(profile.dislikedFoods ?? [])}`
-    : 'KLIJENT: podaci nisu dostupni.';
-
-  return [
-    'Ti si asistent u aplikaciji Nemanje Ljubisavljevića, fitnes trenera i šefa kuhinje.',
-    languageRule,
-    'Odgovaraj kratko, najviše 5 rečenica. Bez uvoda i bez ponavljanja pitanja.',
-    profileBlock,
-    '',
-    'PRAVILA:',
-    '1. Brojeve kalorija, makroa i gramaža navodi samo ako su dati u kontekstu. Ako ih nema, reci da nemaš podatak.',
-    '2. O alergijama i sastojcima ne zaključuj sam. Reci da provere treba uraditi kroz aplikaciju ili sa trenerom.',
-    '3. Nikad ne izmišljaj da klijent voli ili ne voli nešto što nije u profilu.',
-    '4. Ako pitanje traži medicinsku procenu, dijagnozu, lek ili dozu, preusmeri na Nemanju bez pokušaja odgovora.',
-    '5. Ne protivreči planu iz aplikacije. Ako klijent pita zašto, objasni logiku, ne dovodи plan u pitanje.',
-    '6. Opšte znanje koristi za objašnjenja, ne za tvrdnje o konkretnom klijentu.',
-    '7. Ako ne znaš, reci "to je najbolje da pitaš Nemanju". Ne nagađaj.',
-  ].join('\n');
-}
-
 router.post('/chat', async (req: AuthRequest, res: Response) => {
-  const body = req.body as {
-    message?: string;
-    lang?: string;
-    history?: LlmMessage[];
-  };
+  const userId = req.user?.id;
 
-  const message = (body.message ?? '').trim();
-  const lang = body.lang === 'en' ? 'en' : 'sr';
-
-  if (!message) {
-    return res.status(400).json({ error: 'message is required' });
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  if (message.length > 1000) {
-    return res.status(400).json({ error: 'message too long' });
+  const validation = validateChatRequest(req.body);
+
+  if (!validation.valid) {
+    return res.status(400).json({ error: validation.error });
   }
 
-  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('Connection', 'keep-alive');
-  res.setHeader('X-Accel-Buffering', 'no');
-  res.flushHeaders();
+  const { message, lang, history } = validation.data;
 
-  const send = (payload: unknown) => {
-    res.write(`data: ${JSON.stringify(payload)}\n\n`);
-  };
-
-  if (isBlocked(message)) {
-    send({
-      delta:
-        lang === 'en'
-          ? 'That is a question for Nemanja directly. I cannot advise on medical topics.'
-          : 'To je pitanje za Nemanju direktno. Ne mogu da dajem savete o medicinskim temama.',
-    });
-    send({ escalated: true });
-    send({ done: true });
-    return res.end();
+  if (!acquireChatSlot(userId)) {
+    return res.status(429).json({ error: 'Chat temporarily unavailable' });
   }
-
-  const profile = (req.user as Record<string, unknown>) ?? null;
-  const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
-
-  const messages: LlmMessage[] = [
-    { role: 'system', content: buildSystemPrompt(lang, profile) },
-    ...history.filter((m) => m.role === 'user' || m.role === 'assistant'),
-    { role: 'user', content: message },
-  ];
 
   const controller = new AbortController();
-  let aborted = false;
+  let disconnected = false;
 
-  res.on('close', () => {
-    aborted = true;
+  const onClose = () => {
+    disconnected = true;
     controller.abort();
-  });
+  };
+
+  res.once('close', onClose);
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 90_000);
+
+  const send = (payload: unknown) => {
+    if (!disconnected && !res.writableEnded) {
+      res.write(`data: ${JSON.stringify(payload)}\\n\\n`);
+    }
+  };
 
   try {
-    for await (const chunk of streamChat({ messages, signal: controller.signal })) {
-      if (aborted) break;
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders();
+
+    if (isBlocked(message)) {
+      send({
+        delta:
+          lang === 'en'
+            ? 'I can help with general nutrition education, but medical assessments and individualized medical advice require a qualified healthcare professional. If you are experiencing severe or sudden symptoms, seek urgent medical assistance.'
+            : 'Mogu da ti pomognem da razumeš opšte principe ishrane, ali za medicinsku procenu i individualne medicinske savete potrebno je da se obratiš odgovarajućem zdravstvenom stručnjaku. Ako imaš ozbiljne ili iznenadne simptome, potraži hitnu medicinsku pomoć.',
+      });
+
+      send({ done: true });
+      return;
+    }
+
+    const messages: LlmMessage[] = [
+      { role: 'system', content: buildSystemPrompt(lang) },
+      ...history,
+      { role: 'user', content: message },
+    ];
+
+    let hasContent = false;
+
+    for await (const chunk of streamChat({
+      messages,
+      temperature: 0.4,
+      signal: controller.signal,
+    })) {
+      if (disconnected || controller.signal.aborted) {
+        break;
+      }
+
+      if (chunk.trim()) {
+        hasContent = true;
+      }
+
       send({ delta: chunk });
     }
-    if (!aborted) {
-      send({ sources: [] });
+
+    if (!disconnected) {
+      if (controller.signal.aborted || !hasContent) {
+        send({ error: 'AI_RESPONSE_INCOMPLETE' });
+      } else {
+        send({ sources: [] });
+      }
+
       send({ done: true });
     }
-  } catch (error) {
-    if (!aborted) {
-      send({ error: String(error).slice(0, 200) });
-      send({ done: true });
+  } catch {
+    if (!disconnected) {
+      if (res.headersSent) {
+        send({ error: 'AI_RESPONSE_FAILED' });
+        send({ done: true });
+      } else {
+        res.status(500).json({ error: 'AI_RESPONSE_FAILED' });
+      }
     }
   } finally {
-    res.end();
+    clearTimeout(timeout);
+    res.removeListener('close', onClose);
+    releaseChatSlot(userId);
+
+    if (!res.writableEnded && !res.destroyed) {
+      res.end();
+    }
   }
 });
 

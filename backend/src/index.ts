@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './lib/prisma';
 import { authenticate, requireAdmin, AuthRequest } from './middleware/auth';
 import recipesRouter from './routes/recipes';
 import foodsRouter from './routes/foods';
@@ -11,7 +11,6 @@ import aiChatRouter from './routes/ai-chat';
 
 
 const app = express();
-const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
