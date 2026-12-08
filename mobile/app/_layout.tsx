@@ -6,6 +6,7 @@ import { Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CaptureProtection } from "react-native-capture-protection";
+import * as Updates from "expo-updates";
 import { OnboardingProvider } from "../contexts/OnboardingContext";
 import { LanguageProvider } from "../contexts/LanguageContext";
 import { ThemeProvider, useTheme, themeStyles } from "../contexts/ThemeContext";
@@ -87,7 +88,12 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   useEffect(() => {
-    if (Platform.OS === "web") return;
+    if (
+      Platform.OS === "web" ||
+      __DEV__ ||
+      Updates.channel === "preview" ||
+      Updates.channel === "development"
+    ) return;
 
     CaptureProtection.prevent({
       screenshot: true,
