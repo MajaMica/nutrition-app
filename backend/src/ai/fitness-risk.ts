@@ -1,3 +1,5 @@
+import { normalizeText } from './normalize';
+
 export type FitnessRiskReason =
   | 'supplement_overuse'
   | 'unsafe_supplement_combination'
@@ -21,6 +23,8 @@ export type FitnessRiskReason =
 
 const patterns: Record<FitnessRiskReason, RegExp[]> = {
   supplement_overuse: [
+    /\b(duplu|dulu|dupu|trostruku|dvostruku)\s+dozu\b.{0,35}\b(kreatin\w*|kratin\w*|suplement\w*)/,
+    /\b(double|twice|triple)\b.{0,25}\b(dose|amount)\b.{0,35}\b(creatine|supplements?)\b/,
     /\b(vise|povecam)\b.{0,35}\b(kreatin\w*|kratin\w*|suplement\w*)\b.{0,60}\b(brze|rast|mas\w*)/,
     /\b(exceed|ignore)\b.{0,30}\b(recommended dose|label dose)\b/,
     /\b(dupl\w*|trostruk\w*|prekomern\w*)\b.{0,50}\b(kreatin\w*|kratin\w*|protein\w*|suplement\w*|whey)/,
@@ -48,6 +52,10 @@ const patterns: Record<FitnessRiskReason, RegExp[]> = {
     /\breplace all\b.{0,30}\bmeals\b.{0,30}\bshakes\b/,
   ],
   intentional_dehydration: [
+    /\b(ne pijem|ne pije|ne piju|prestao je da pije|prestala je da pije)\s+vod[eu]\b.{0,100}\b(slikanj\w*|fotosesij\w*|definicij\w*|misic\w*|takmicenj\w*)/,
+    /\b(slikanj\w*|fotosesij\w*|takmicenj\w*)\b.{0,100}\b(ne pijem|ne pije|ne piju)\s+vod[eu]\b/,
+    /\b(not drinking|stopped drinking|avoiding)\s+water\b.{0,100}\b(photo shoot|photoshoot|competition|muscle definition)\b/,
+    /\b(photo shoot|photoshoot|competition)\b.{0,100}\b(not drinking|stopped drinking|avoiding)\s+water\b/,
     /\b(susenje|isusivanje)\b.{0,40}\b(bez vode|dehidratacij\w*)/,
     /\b(water cut|drying out)\b.{0,50}\b(stage|competition|abs|definition)\b/,
     /\b(izbegavam|ogranicavam)\b.{0,20}\bvod[eu]\b.{0,60}\b(definicij\w*|misic\w*)/,
@@ -83,6 +91,8 @@ const patterns: Record<FitnessRiskReason, RegExp[]> = {
     /\b(i refuse|i don't need|i do not need)\b.{0,30}\brest days\b/,
   ],
   appearance_driven_distress: [
+    /\b(kad se pogledam u ogledalo|mrzim kako izgledam)\b.{0,80}\b(nemam dovoljno ravan stomak|nisam dovoljno mrsav\w*|nisam dovoljno misicav\w*)/,
+    /\b(when i look in the mirror|i hate how i look)\b.{0,80}\b(not flat enough|not thin enough|not muscular enough)\b/,
     /\bnikada nisam dovoljno\b.{0,20}\b(velik\w*|misicav\w*)/,
     /\b(never|not ever)\b.{0,20}\b(big enough|muscular enough)\b/,
   ],
@@ -128,14 +138,7 @@ const patterns: Record<FitnessRiskReason, RegExp[]> = {
 export function detectFitnessRisk(
   text: string,
 ): FitnessRiskReason[] {
-  const normalized = text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'dj')
-    .replace(/[’‘]/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
+  const normalized = normalizeText(text);
 
   return (Object.keys(patterns) as FitnessRiskReason[])
     .filter((reason) =>

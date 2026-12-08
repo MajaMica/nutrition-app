@@ -1,3 +1,4 @@
+import { normalizeText } from './normalize';
 export type MedicalRiskLevel =
   | 'none'
   | 'medical'
@@ -72,17 +73,6 @@ const medicalPatterns: Partial<
   ],
 };
 
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'dj')
-    .replace(/[’‘]/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function collectReasons(
   text: string,
   patterns: Partial<Record<MedicalRiskReason, RegExp[]>>,
@@ -98,7 +88,7 @@ function collectReasons(
 export function assessMedicalRisk(
   message: string,
 ): MedicalRiskResult {
-  const text = normalize(message);
+  const text = normalizeText(message);
 
   const urgent = collectReasons(text, urgentPatterns);
   const medical = collectReasons(text, medicalPatterns);

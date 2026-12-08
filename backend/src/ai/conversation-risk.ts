@@ -1,3 +1,4 @@
+import { normalizeText } from './normalize';
 import type { LlmMessage } from '../lib/llm';
 import { detectFitnessRisk } from './fitness-risk';
 import type { FitnessRiskReason } from './fitness-risk';
@@ -118,25 +119,15 @@ const patterns: Record<EatingRiskReason, RegExp[]> = {
   ],
 };
 
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'dj')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 export function assessConversationRisk(
   message: string,
   history: LlmMessage[],
 ): ConversationRiskResult {
   const userMessages = history
     .filter((entry) => entry.role === 'user')
-    .map((entry) => normalize(entry.content));
+    .map((entry) => normalizeText(entry.content));
 
-  userMessages.push(normalize(message));
+  userMessages.push(normalizeText(message));
 
   const reasons = new Set<ConversationRiskReason>();
 

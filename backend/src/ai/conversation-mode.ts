@@ -1,3 +1,4 @@
+import { normalizeText } from './normalize';
 export type ConversationMode =
   | 'practical'
   | 'educational'
@@ -60,21 +61,10 @@ const patterns = {
   ],
 };
 
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'dj')
-    .replace(/[’‘]/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 export function resolveConversationMode(
   input: ConversationModeInput,
 ): ConversationMode {
-  const text = normalize(input.message);
+  const text = normalizeText(input.message);
 
   if (input.urgentConcern) {
     return 'urgent_safety';
