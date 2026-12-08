@@ -46,7 +46,7 @@ router.post('/chat', async (req: AuthRequest, res: Response) => {
 
   const send = (payload: unknown) => {
     if (!disconnected && !res.writableEnded) {
-      res.write(`data: ${JSON.stringify(payload)}\\n\\n`);
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
     }
   };
 

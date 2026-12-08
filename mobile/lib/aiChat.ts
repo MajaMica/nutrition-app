@@ -67,7 +67,7 @@ export async function* streamAnswer(
     body: JSON.stringify({
       message: params.message,
       lang: params.lang,
-      history: params.history.slice(-6),
+      history: params.history.slice(-12),
     }),
     signal,
   });
