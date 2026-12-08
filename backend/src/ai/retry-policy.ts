@@ -18,7 +18,10 @@ export function resolveRetryDelay(
     return null;
   }
 
-  if (!(error instanceof LlmHttpError) || error.status !== 429) {
+  if (
+    !(error instanceof LlmHttpError) ||
+    (error.status !== 429 && error.status !== 503)
+  ) {
     return null;
   }
 

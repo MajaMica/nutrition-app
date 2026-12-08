@@ -109,3 +109,34 @@ for (const scenario of scenarios) {
     );
   });
 }
+
+test('retries service unavailable before content emission', () => {
+  assert.equal(
+    resolveRetryDelay(new LlmHttpError(503, 0), 1, false),
+    0,
+  );
+
+  assert.equal(
+    resolveRetryDelay(new LlmHttpError(503, null), 1, false),
+    2000,
+  );
+});
+
+test('does not retry service unavailable after content emission', () => {
+  assert.equal(
+    resolveRetryDelay(new LlmHttpError(503, 0), 1, true),
+    null,
+  );
+});
+
+test('respects retry limits for service unavailable', () => {
+  assert.equal(
+    resolveRetryDelay(new LlmHttpError(503, 0), 2, false),
+    null,
+  );
+
+  assert.equal(
+    resolveRetryDelay(new LlmHttpError(503, 60000), 1, false),
+    null,
+  );
+});
