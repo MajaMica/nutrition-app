@@ -3,19 +3,24 @@ import { router } from "expo-router";
 import { useOnboarding } from "../../contexts/OnboardingContext";
 import { OnboardingLayout } from "../../components/OnboardingLayout";
 import { OptionButton } from "../../components/OptionButton";
-import i18n from "../../locales";
+import { useTranslation } from "../../hooks/useTranslation";
+import { Ionicons } from "@expo/vector-icons";
 
-const OPTIONS = [
-  { id: "sedentary", key: "sedentary", icon: "🪑" },
-  { id: "light", key: "light", icon: "🚶" },
-  { id: "active", key: "active", icon: "🏃" },
-  { id: "very_active", key: "veryActive", icon: "🔥" },
+const OPTIONS: {
+  id: string;
+  key: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+  { id: "sedentary", key: "sedentary", icon: "desktop-outline" },
+  { id: "light", key: "light", icon: "walk-outline" },
+  { id: "active", key: "active", icon: "fitness-outline" },
+  { id: "very_active", key: "veryActive", icon: "flame-outline" },
 ];
 
 export default function ActivityScreen() {
   const { data, updateData } = useOnboarding();
   const [selected, setSelected] = useState<string | null>(data.activityLevel);
-  const t = (key: string) => i18n.t(key);
+  const { t } = useTranslation();
 
   const handleContinue = () => {
     if (!selected) return;

@@ -15,6 +15,11 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useLanguage } from "../contexts/LanguageContext";
 import { streamAnswer, ChatTurn } from "../lib/aiChat";
+import { useTheme } from "../contexts/ThemeContext";
+import { colors } from "../theme/tokens";
+import AIAvatar from "../components/chat/AIAvatar";
+import ChatBackground from "../components/chat/ChatBackground";
+import TypingIndicator from "../components/chat/TypingIndicator";
 
 const SUPPORT_PHONE = "381600000000";
 
@@ -31,6 +36,10 @@ type Msg = {
 export default function ChatScreen() {
   const { language } = useLanguage();
   const isEn = language === "en";
+  const { theme } = useTheme();
+  const palette = colors[theme];
+  const actionColor = theme === "dark" ? "#0D0D0D" : "#FFFFFF";
+  const [inputFocused, setInputFocused] = useState(false);
 
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -175,9 +184,7 @@ export default function ChatScreen() {
           <Ionicons name="chevron-down" size={26} color="#9CA3AF" />
         </Pressable>
 
-        <View className="w-9 h-9 rounded-full bg-primary items-center justify-center">
-          <Ionicons name="sparkles" size={18} color="#0B0B0B" />
-        </View>
+        <AIAvatar size={38} />
 
         <View className="flex-1">
           <Text className="text-text text-base font-bold">
@@ -195,8 +202,10 @@ export default function ChatScreen() {
       <KeyboardAvoidingView
         className="flex-1"
         style={{ minHeight: 0 }}
-        behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
+        <ChatBackground />
+
         <ScrollView
           ref={scrollRef}
           className="flex-1"
@@ -211,8 +220,8 @@ export default function ChatScreen() {
           {messages.length === 0 && (
             <View className="pt-10">
               <View className="items-center mb-8">
-                <View className="w-16 h-16 rounded-full bg-primary items-center justify-center mb-4">
-                  <Ionicons name="sparkles" size={28} color="#0B0B0B" />
+                <View className="mb-5">
+                  <AIAvatar size={88} />
                 </View>
                 <Text className="text-text text-lg font-bold mb-1">
                   {t("Tu sam da pomognem", "Here to help")}
@@ -247,7 +256,7 @@ export default function ChatScreen() {
                     className="bg-primary rounded-2xl px-4 py-3"
                     style={{ maxWidth: "85%" }}
                   >
-                    <Text className="text-background text-base">{m.content}</Text>
+                    <Text className="text-base" style={{ color: actionColor }}>{m.content}</Text>
                   </View>
                 </View>
               );
@@ -257,18 +266,14 @@ export default function ChatScreen() {
 
             return (
               <View key={m.id} className="flex-row gap-2 items-start">
-                <View className="w-8 h-8 rounded-full bg-primary items-center justify-center mt-1">
-                  <Ionicons name="sparkles" size={16} color="#0B0B0B" />
+                <View className="mt-1">
+                  <AIAvatar size={34} />
                 </View>
 
                 <View className="flex-1" style={{ maxWidth: "85%" }}>
                   <View className="bg-surface border border-border rounded-2xl px-4 py-3">
                     {waiting ? (
-                      <View className="flex-row gap-1 py-1">
-                        <View className="w-1.5 h-1.5 rounded-full bg-textSecondary" />
-                        <View className="w-1.5 h-1.5 rounded-full bg-textSecondary" />
-                        <View className="w-1.5 h-1.5 rounded-full bg-textSecondary" />
-                      </View>
+                      <TypingIndicator />
                     ) : (
                       <Text className="text-text text-base leading-6">
                         {m.content || m.errorMessage || ""}
@@ -315,16 +320,30 @@ export default function ChatScreen() {
 
         <View className="px-4 pt-2 pb-2 border-t border-border flex-row items-end gap-2 bg-background"
           style={{ flexShrink: 0 }}>
-          <View className="flex-1 bg-surface border border-border rounded-2xl px-4 py-1">
+          <View
+            className="flex-1 bg-surface border rounded-2xl px-4 py-1"
+            style={{
+              borderColor: inputFocused
+                ? palette.primary
+                : palette.border,
+            }}
+          >
             <TextInput
-              className="text-text text-base py-2"
               style={{
+                color: palette.text,
+                fontSize: 16,
+                lineHeight: 23,
+                paddingVertical: 10,
                 minHeight: 44,
                 maxHeight: 110,
-                textAlignVertical: "center",
+                textAlignVertical: "top",
               }}
+              selectionColor={palette.primary}
+              cursorColor={palette.primary}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
               placeholder={t("Upiši pitanje...", "Type a question...")}
-              placeholderTextColor="#6B7280"
+              placeholderTextColor={palette.textSecondary}
               value={input}
               onChangeText={setInput}
               multiline
@@ -345,7 +364,7 @@ export default function ChatScreen() {
               <Ionicons
                 name="arrow-up"
                 size={20}
-                color={input.trim().length === 0 ? "#6B7280" : "#0B0B0B"}
+                color={input.trim().length === 0 ? palette.textSecondary : actionColor}
               />
             )}
           </Pressable>

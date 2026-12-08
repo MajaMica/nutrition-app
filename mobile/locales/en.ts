@@ -1,4 +1,59 @@
 export default {
+  onboardingResult: {
+    "aiDescription": "Personalized advice and support on your journey.",
+    "disclaimer": "Nutritional values are estimates and do not constitute medical advice."
+  },
+
+  onboardingOptions: {
+    "allergies": {
+      "gluten": "Gluten",
+      "lactose": "Lactose",
+      "eggs": "Eggs",
+      "nuts": "Tree nuts",
+      "peanuts": "Peanuts",
+      "fish": "Fish",
+      "shellfish": "Shellfish",
+      "soy": "Soy",
+      "sesame": "Sesame",
+      "celery": "Celery"
+    },
+    "dislikedFoods": {
+      "liver": "Offal",
+      "fish": "Fish",
+      "mushrooms": "Mushrooms",
+      "eggplant": "Eggplant",
+      "onion": "Onion",
+      "garlic": "Garlic",
+      "olives": "Olives",
+      "cheese": "Cheese",
+      "seafood": "Seafood",
+      "broccoli": "Broccoli"
+    }
+  },
+
+  notifications: {
+    title: "Stay in the loop.",
+    description: "Your meal plan, new recipes and advice, at the right time.",
+    enable: "Enable notifications",
+    reminders: "Reminders",
+    breakfast: "Breakfast",
+    breakfastDesc: "Start your day with your plan.",
+    lunch: "Lunch",
+    lunchDesc: "Time for your next meal.",
+    dinner: "Dinner",
+    dinnerDesc: "End your day in balance.",
+    planning: "Meal planning",
+    planningDesc: "Get ready for the day ahead.",
+    updates: "Updates & content",
+    recipes: "New recipes",
+    recipesDesc: "Discover fresh ideas for your meals.",
+    tips: "Nemanja's tips",
+    tipsDesc: "Nutrition, training and healthy habits.",
+    news: "E-books & news",
+    newsDesc: "New content and app updates.",
+    info: "Notifications will be available in a future app update.",
+  },
+
   common: {
     continue: "Continue",
     back: "Back",
@@ -12,10 +67,9 @@ export default {
     loading: "Loading...",
   },
   welcome: {
-    greeting: "Hello! 👋",
-    title: "Build your meal plan in 2 minutes",
-    subtitle: "Answer a few questions and get a personalized meal plan with recipes tailored to you.",
-    start: "Get Started",
+    title: "Your nutrition.\nYour rhythm.",
+    subtitle: "Personalized nutrition, thoughtfully crafted recipes and support on your journey toward your goals.",
+    start: "Create your plan",
     hasAccount: "I already have an account",
   },
   tabs: {

@@ -3,18 +3,23 @@ import { router } from "expo-router";
 import { useOnboarding } from "../../contexts/OnboardingContext";
 import { OnboardingLayout } from "../../components/OnboardingLayout";
 import { OptionButton } from "../../components/OptionButton";
-import i18n from "../../locales";
+import { useTranslation } from "../../hooks/useTranslation";
+import { Ionicons } from "@expo/vector-icons";
 
-const OPTIONS = [
-  { id: "male", key: "male", icon: "👨" },
-  { id: "female", key: "female", icon: "👩" },
-  { id: "other", key: "other", icon: "🙂" },
+const OPTIONS: {
+  id: string;
+  key: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+  { id: "male", key: "male", icon: "male-outline" },
+  { id: "female", key: "female", icon: "female-outline" },
+  { id: "other", key: "other", icon: "person-outline" },
 ];
 
 export default function GenderScreen() {
   const { data, updateData } = useOnboarding();
   const [selected, setSelected] = useState<string | null>(data.gender);
-  const t = (key: string) => i18n.t(key);
+  const { t } = useTranslation();
 
   const handleContinue = () => {
     if (!selected) return;

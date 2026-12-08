@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { useOnboarding } from "../../contexts/OnboardingContext";
 import { OnboardingLayout } from "../../components/OnboardingLayout";
-import i18n from "../../locales";
+import { useTranslation } from "../../hooks/useTranslation";
+import { OnboardingNumberInput } from "../../components/OnboardingNumberInput";
 
 export default function BirthYearScreen() {
   const { data, updateData } = useOnboarding();
   const [year, setYear] = useState(data.birthYear?.toString() ?? "");
-  const t = (key: string) => i18n.t(key);
+  const { t } = useTranslation();
 
   const isValid =
     year.length === 4 && parseInt(year) > 1920 && parseInt(year) < 2010;
@@ -28,17 +28,15 @@ export default function BirthYearScreen() {
       onContinue={handleContinue}
       continueDisabled={!isValid}
     >
-      <View className="bg-surface rounded-2xl p-4 border border-border">
-        <TextInput
-          value={year}
-          onChangeText={setYear}
-          placeholder="1995"
-          placeholderTextColor="#666"
-          keyboardType="number-pad"
-          maxLength={4}
-          className="text-text text-2xl font-bold text-center"
-        />
-      </View>
+      <OnboardingNumberInput
+        value={year}
+        onChange={setYear}
+        placeholder="1995"
+        label={t("onboarding.birthYear.title")}
+        min={1921}
+        max={2009}
+        icon="calendar-outline"
+      />
     </OnboardingLayout>
   );
 }

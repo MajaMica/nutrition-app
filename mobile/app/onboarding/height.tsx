@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { TextInput, View, Text } from "react-native";
 import { router } from "expo-router";
 import { useOnboarding } from "../../contexts/OnboardingContext";
 import { OnboardingLayout } from "../../components/OnboardingLayout";
-import i18n from "../../locales";
+import { useTranslation } from "../../hooks/useTranslation";
+import { OnboardingNumberInput } from "../../components/OnboardingNumberInput";
 
 export default function HeightScreen() {
   const { data, updateData } = useOnboarding();
   const [height, setHeight] = useState(data.height?.toString() ?? "");
-  const t = (key: string) => i18n.t(key);
+  const { t } = useTranslation();
 
   const value = parseInt(height);
   const isValid = !isNaN(value) && value >= 100 && value <= 250;
@@ -28,18 +28,16 @@ export default function HeightScreen() {
       onContinue={handleContinue}
       continueDisabled={!isValid}
     >
-      <View className="bg-surface rounded-2xl p-4 border border-border flex-row items-center justify-center gap-2">
-        <TextInput
-          value={height}
-          onChangeText={setHeight}
-          placeholder="175"
-          placeholderTextColor="#666"
-          keyboardType="number-pad"
-          maxLength={3}
-          className="text-text text-3xl font-bold text-center min-w-[80px]"
-        />
-        <Text className="text-textSecondary text-lg">cm</Text>
-      </View>
+      <OnboardingNumberInput
+        value={height}
+        onChange={setHeight}
+        placeholder="175"
+        label={t("onboarding.height.title")}
+        unit="cm"
+        min={100}
+        max={250}
+        icon="resize-outline"
+      />
     </OnboardingLayout>
   );
 }

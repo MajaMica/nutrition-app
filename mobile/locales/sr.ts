@@ -1,4 +1,59 @@
 export default {
+  onboardingResult: {
+    "aiDescription": "Personalizovani saveti i podrška na putu do tvojih ciljeva.",
+    "disclaimer": "Nutritivne vrednosti su okvirna procena i ne predstavljaju medicinsku preporuku."
+  },
+
+  onboardingOptions: {
+    "allergies": {
+      "gluten": "Gluten",
+      "lactose": "Laktoza",
+      "eggs": "Jaja",
+      "nuts": "Orašasti plodovi",
+      "peanuts": "Kikiriki",
+      "fish": "Riba",
+      "shellfish": "Školjke",
+      "soy": "Soja",
+      "sesame": "Susam",
+      "celery": "Celer"
+    },
+    "dislikedFoods": {
+      "liver": "Iznutrice",
+      "fish": "Riba",
+      "mushrooms": "Pečurke",
+      "eggplant": "Patlidžan",
+      "onion": "Crni luk",
+      "garlic": "Beli luk",
+      "olives": "Masline",
+      "cheese": "Sirevi",
+      "seafood": "Morski plodovi",
+      "broccoli": "Brokoli"
+    }
+  },
+
+  notifications: {
+    title: "Ostani u toku.",
+    description: "Tvoj plan obroka, novi recepti i saveti, u pravom trenutku.",
+    enable: "Omogući obaveštenja",
+    reminders: "Podsetnici",
+    breakfast: "Doručak",
+    breakfastDesc: "Započni dan uz svoj plan.",
+    lunch: "Ručak",
+    lunchDesc: "Vreme za sledeći obrok.",
+    dinner: "Večera",
+    dinnerDesc: "Završi dan u ravnoteži.",
+    planning: "Planiranje obroka",
+    planningDesc: "Pripremi se za naredni dan.",
+    updates: "Novosti i sadržaj",
+    recipes: "Novi recepti",
+    recipesDesc: "Otkrij nove ideje za svoje obroke.",
+    tips: "Nemanjini saveti",
+    tipsDesc: "Ishrana, trening i zdrave navike.",
+    news: "E-knjige i novosti",
+    newsDesc: "Novi sadržaj i ažuriranja aplikacije.",
+    info: "Obaveštenja će biti dostupna u nekom od narednih ažuriranja aplikacije.",
+  },
+
   common: {
     continue: "Nastavi",
     back: "Nazad",
@@ -12,10 +67,9 @@ export default {
     loading: "Učitavanje...",
   },
   welcome: {
-    greeting: "Zdravo! 👋",
-    title: "Napravi svoj plan ishrane za 2 minuta",
-    subtitle: "Odgovori na nekoliko pitanja i dobij personalizovan plan sa receptima prilagođenim tebi.",
-    start: "Počni",
+    title: "Tvoja ishrana.\nTvoj ritam.",
+    subtitle: "Personalizovana ishrana, pažljivo osmišljeni recepti i podrška na putu do tvojih ciljeva.",
+    start: "Kreiraj svoj plan",
     hasAccount: "Već imam nalog",
   },
   tabs: {
