@@ -13,7 +13,7 @@ The AI architecture separates application-specific intelligence, conversation ma
 |---|---|
 | Backend API | [api.zencodelab.dev](https://api.zencodelab.dev) |
 | Administration | [admin.zencodelab.dev](https://admin.zencodelab.dev) |
-| Mobile application | Android development and internal preview |
+| Mobile application | Android internal preview and closed beta preparation |
 | Google Play | Release preparation |
 
 ## Platform Overview
@@ -53,6 +53,11 @@ Built with Expo, React Native, and TypeScript.
 - Profile synchronization through the backend API.
 - Automatic profile refresh when returning to relevant screens.
 - Account settings and session termination.
+- Email-based OTP password recovery.
+- Authenticated password changes.
+- Recovery-specific navigation and session termination.
+- Localized authentication errors and reset confirmation.
+- User-scoped local application storage.
 
 ### User Experience
 
@@ -180,13 +185,31 @@ The conversation layer supports:
 
 For example, a user requesting a meal suggestion may be asked about available ingredients before receiving a recipe. Subsequent requests can refine the suggestion without repeating the original requirements.
 
+### Profile-Aware Personalization
+
+The AI engine supports feature-flagged personalization based on structured profile data retrieved for the authenticated user.
+
+- Nutrition goals and activity levels.
+- Dietary preferences and restrictions.
+- Declared allergies and disliked foods.
+- Age-group classification.
+- Onboarding completion state.
+- Allowlist-based profile sanitization.
+- Separation of internal safety context from provider-facing data.
+
+Direct identifiers, exact birth year, height, weight, and target weight are excluded from the structured provider-facing profile.
+
+Personalization remains subordinate to application-level safety policies. Incomplete allergy information is handled conservatively.
+
+The integration is controlled through `AI_PROFILE_CONTEXT_ENABLED`.
+
 ### Conversation Boundaries
 
 The mobile client currently submits up to 12 previous messages.
 
 Context is reconstructed for each request rather than stored as a persistent server-side conversation.
 
-The current implementation does not provide permanent conversational memory or cross-session preference persistence.
+The current implementation does not provide permanent conversational memory. Structured account preferences are maintained separately in the user profile.
 
 ## AI Safety Architecture
 
@@ -249,7 +272,7 @@ The current implementation has the following boundaries:
 
 - Conversation history is bounded and supplied by the client.
 - Persistent server-owned conversation and risk state are not yet implemented.
-- Structured user-profile data is not currently injected into production AI requests.
+- Structured profile personalization is feature-flagged and restricted to selected attributes. Individualized weight-loss guidance remains disabled when profile context is enabled.
 - Risk detection and response validation cover defined patterns rather than comprehensive clinical scenarios.
 - Automated tests do not establish medical safety or clinical effectiveness.
 
@@ -736,16 +759,21 @@ The AI engine includes a dedicated automated test suite using the Node.js built-
 - Response validation.
 - Controlled fallback responses.
 - Contextual safety across conversation turns.
+- Structured profile sanitization.
+- Profile data minimization.
+- Provider-facing context composition.
+- Profile-aware orchestration and safety integration.
+- Context separation across sequential requests.
 
 ### Verified Test Baseline
 
 | Metric | Result |
 |---|---:|
-| Automated tests | 894 |
-| Passed | 894 |
+| Automated tests | 912 |
+| Passed | 912 |
 | Failed | 0 |
 
-This represents the last verified AI engine test baseline.
+Verified on December 16, 2026: 912 passed, 0 failed, 0 skipped.
 
 The test suite validates defined software behavior. It does not establish comprehensive real-world reliability, clinical effectiveness, or complete safety coverage.
 
@@ -795,7 +823,9 @@ Extended end-to-end integration testing remains part of release preparation.
 | Buffered response validation | Avoids delivering unchecked partial output; increases time before the first visible response |
 | Bounded conversation history | Limits request size and context growth; older information may be lost |
 | Process-local rate limiting | Avoids additional infrastructure dependencies; does not provide distributed enforcement |
-| Conservative profile handling | Limits structured personal data exposure; reduces AI personalization |
+| Profile data minimization | Separates internal safety data from selected provider-facing attributes |
+| Feature-flagged personalization | Provides operational control over profile-aware AI execution |
+| User-scoped local storage | Separates local data by authenticated user ID; does not replace server-side authorization |
 | Backend-owned provider credentials | Prevents direct exposure of privileged provider credentials to mobile clients |
 | Focus-aware animation | Reduces unnecessary animation activity when the chat screen is inactive |
 | Separate application layers | Allows mobile, backend, and administration functionality to evolve independently |
@@ -837,11 +867,16 @@ Android builds are managed through Expo Application Services.
 |---|---|
 | Development | Native development and debugging |
 | Preview | Standalone APK for internal testing |
+| Beta | Standalone APK for controlled closed beta distribution |
 | Production | Android App Bundle for store distribution |
 
 Development builds support native testing with the Expo development server.
 
 Preview builds run independently of the local development server and are intended for internal evaluation.
+
+The beta build uses a dedicated EAS Update channel.
+
+Closed beta membership features are available without payment during the evaluation period. Membership simulation is client-side and does not represent server-enforced subscription entitlements.
 
 Public Google Play distribution remains pending.
 
@@ -970,7 +1005,11 @@ Key considerations include:
 
 AI conversation messages and relevant history may be transmitted to the configured external language model provider.
 
-Structured user-profile data is not currently injected into production AI requests. However, users may voluntarily include personal information in conversation messages.
+When profile personalization is enabled, selected structured profile attributes may be transmitted to the configured external language model provider.
+
+Direct identifiers and exact body measurements are excluded from the structured provider-facing profile. Conversation messages may independently contain personal information.
+
+Local favorites, meal plans, and simulated membership state are scoped to the authenticated user ID. Extended cross-account testing remains part of release validation.
 
 Provider data-processing terms, retention policies, privacy disclosures, and applicable health-related requirements must be reviewed before public distribution.
 
@@ -1012,14 +1051,22 @@ The current architecture should not be interpreted as a certification of regulat
 - [x] Native Android development build
 - [x] Automated AI engine test baseline
 - [x] Production AI backend integration
+- [x] Feature-flagged AI profile personalization
+- [x] Structured profile sanitization
+- [x] Email-based OTP password recovery
+- [x] Authenticated password changes
+- [x] User-scoped local storage
+- [x] Dedicated EAS beta profile
+- [x] OTA update infrastructure
+- [x] Client-side membership simulation
 
 ### In Progress
 
-- [ ] Internal Android preview distribution
+- [ ] Closed beta distribution and tester feedback
 - [ ] Extended end-to-end integration testing
 - [ ] Persistent server-owned conversation context
 - [ ] Server-owned conversation risk state
-- [ ] Privacy-aware AI personalization
+- [ ] Extended personalization and privacy validation
 - [ ] External provider data-processing review
 - [ ] Release security and privacy validation
 - [ ] Google Play release preparation
@@ -1029,6 +1076,9 @@ The current architecture should not be interpreted as a certification of regulat
 - [ ] Further food database expansion
 - [ ] Additional recipe and meal-planning improvements
 - [ ] Digital product payment integration
+- [ ] Server-enforced subscription entitlements
+- [ ] Administrative membership management
+- [ ] Administrative push notification campaigns
 - [ ] Continued conversation-quality evaluation
 - [ ] Expanded safety evaluation
 - [ ] Distributed rate limiting if required by deployment scale
