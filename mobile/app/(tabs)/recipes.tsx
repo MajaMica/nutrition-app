@@ -117,7 +117,7 @@ export default function RecipesScreen() {
               </Text>
 
               <Text className="text-textSecondary text-xs">
-                {t("recipes.count")}: {filteredRecipes.length}
+                {`${t("recipes.count")}: ${filteredRecipes.length}`}
               </Text>
             </View>
           }

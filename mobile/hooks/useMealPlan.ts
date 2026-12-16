@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
+import { useAuth } from "../contexts/AuthContext";
 import {
   loadPlan,
   setMeal,
@@ -12,7 +13,9 @@ import {
 } from "../lib/mealPlan";
 
 export function useMealPlan(date: Date = new Date()) {
-  const dateKey = getDateKey(date);
+  const { user } = useAuth();
+  const userId = user?.id;
+  const dateKey = `${userId ?? ""}:${getDateKey(date)}`;
 
   const timestamp = new Date(
     date.getFullYear(),
@@ -29,7 +32,7 @@ export function useMealPlan(date: Date = new Date()) {
     useCallback(() => {
       let active = true;
 
-      loadPlan(new Date(timestamp)).then((plan) => {
+      loadPlan(userId, new Date(timestamp)).then((plan) => {
         if (active) {
           setSnapshot({ key: dateKey, plan });
         }
@@ -38,12 +41,13 @@ export function useMealPlan(date: Date = new Date()) {
       return () => {
         active = false;
       };
-    }, [dateKey, timestamp])
+    }, [userId, dateKey, timestamp])
   );
 
   const updateMeal = useCallback(
     async (type: MealType, meal: SelectedMeal | null) => {
       const updated = await setMeal(
+        userId,
         type,
         meal,
         new Date(timestamp)
@@ -53,7 +57,7 @@ export function useMealPlan(date: Date = new Date()) {
 
       return updated;
     },
-    [dateKey, timestamp]
+    [userId, dateKey, timestamp]
   );
 
   const plan =

@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { View, Text, ScrollView, Image, Pressable, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createUserStorage } from "../../lib/userStorage";
+import { useAuth } from "../../contexts/AuthContext";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useTheme } from "../../contexts/ThemeContext";
 import { colors } from "../../theme/tokens";
@@ -91,6 +92,8 @@ function isValidImageUrl(url: string | null): boolean {
 }
 
 export default function RecipeDetailScreen() {
+  const { user } = useAuth();
+  const userStorage = createUserStorage(user?.id);
   const { id } = useLocalSearchParams();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
@@ -136,7 +139,7 @@ export default function RecipeDetailScreen() {
 
   async function checkFavorite() {
     try {
-      const raw = await AsyncStorage.getItem("favorite_recipes");
+      const raw = await userStorage.getItem("favorite_recipes");
       if (raw) {
         const favorites = JSON.parse(raw) as string[];
         setIsFavorite(favorites.includes(String(id)));
@@ -146,7 +149,7 @@ export default function RecipeDetailScreen() {
 
   async function toggleFavorite() {
     try {
-      const raw = await AsyncStorage.getItem("favorite_recipes");
+      const raw = await userStorage.getItem("favorite_recipes");
       let favorites = raw ? (JSON.parse(raw) as string[]) : [];
       
       if (favorites.includes(String(id))) {
@@ -157,7 +160,7 @@ export default function RecipeDetailScreen() {
         setIsFavorite(true);
       }
       
-      await AsyncStorage.setItem("favorite_recipes", JSON.stringify(favorites));
+      await userStorage.setItem("favorite_recipes", JSON.stringify(favorites));
     } catch {}
   }
 
@@ -167,7 +170,7 @@ export default function RecipeDetailScreen() {
     savingRef.current = true;
 
     try {
-      const currentPlan = await loadPlan(selectedDate, true);
+      const currentPlan = await loadPlan(user?.id, selectedDate, true);
 
       if (currentPlan[selectedMealType]) {
         setOverwriteWarningVisible(true);
@@ -200,7 +203,7 @@ export default function RecipeDetailScreen() {
       fat: recipe.fat * ratio,
     };
 
-    await setMeal(selectedMealType, meal, selectedDate, true);
+    await setMeal(user?.id, selectedMealType, meal, selectedDate, true);
 
     setAddedMessage(
       `${t("recipe.addedFor")} ${t(MEAL_TYPE_KEYS[selectedMealType])}`

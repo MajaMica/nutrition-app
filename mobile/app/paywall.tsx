@@ -2,26 +2,29 @@ import { useState, useEffect } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createUserStorage } from "../lib/userStorage";
+import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import i18n from "../locales";
 
 export default function PaywallScreen() {
+  const { user } = useAuth();
+  const userStorage = createUserStorage(user?.id);
   const { language } = useLanguage();
   const t = (key: string) => i18n.t(key);
-  const [currentTier, setCurrentTier] = useState("free");
+  const [currentTier, setCurrentTier] = useState("diamond");
 
   useEffect(() => {
     loadTier();
   }, []);
 
   async function loadTier() {
-    const savedTier = await AsyncStorage.getItem("@user_tier");
+    const savedTier = await userStorage.getItem("@user_tier");
     if (savedTier) setCurrentTier(savedTier);
   }
 
   async function simulateUpgrade(tier: string) {
-    await AsyncStorage.setItem("@user_tier", tier);
+    await userStorage.setItem("@user_tier", tier);
     setCurrentTier(tier);
     alert(`Uspešno simulirano: Sada ste ${tier.toUpperCase()} član!`);
   }

@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createUserStorage } from "./userStorage";
 
 export type MealType = "dorucak" | "uzina" | "rucak" | "vecera";
 
@@ -92,11 +92,12 @@ function assertEditableDate(date: Date): void {
 }
 
 export async function loadPlan(
+  userId: string | null | undefined,
   date: Date = new Date(),
   strict = false
 ): Promise<DailyPlan> {
   try {
-    const raw = await AsyncStorage.getItem(getDateKey(date));
+    const raw = await createUserStorage(userId).getItem(getDateKey(date));
 
     if (!raw) return { ...EMPTY_PLAN };
 
@@ -109,6 +110,7 @@ export async function loadPlan(
 }
 
 export async function savePlan(
+  userId: string | null | undefined,
   plan: DailyPlan,
   date: Date = new Date(),
   strict = false
@@ -116,7 +118,7 @@ export async function savePlan(
   assertEditableDate(date);
 
   try {
-    await AsyncStorage.setItem(
+    await createUserStorage(userId).setItem(
       getDateKey(date),
       JSON.stringify(plan)
     );
@@ -128,6 +130,7 @@ export async function savePlan(
 }
 
 export async function setMeal(
+  userId: string | null | undefined,
   mealType: MealType,
   meal: SelectedMeal | null,
   date: Date = new Date(),
@@ -135,18 +138,18 @@ export async function setMeal(
 ): Promise<DailyPlan> {
   assertEditableDate(date);
 
-  const current = await loadPlan(date, strict);
+  const current = await loadPlan(userId, date, strict);
   const updated = { ...current, [mealType]: meal };
 
-  await savePlan(updated, date, strict);
+  await savePlan(userId, updated, date, strict);
 
   return updated;
 }
 
-export async function clearPlan(date: Date): Promise<void> {
+export async function clearPlan(userId: string | null | undefined, date: Date): Promise<void> {
   assertEditableDate(date);
 
-  await AsyncStorage.removeItem(getDateKey(date));
+  await createUserStorage(userId).removeItem(getDateKey(date));
 }
 
 export function calculateTotal(plan: DailyPlan) {

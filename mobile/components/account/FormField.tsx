@@ -12,6 +12,8 @@ type Props = {
   error?: string;
   keyboardType?: TextInputProps["keyboardType"];
   maxLength?: number;
+  secureTextEntry?: boolean;
+  autoComplete?: TextInputProps["autoComplete"];
 };
 
 export default function FormField({
@@ -23,6 +25,8 @@ export default function FormField({
   error,
   keyboardType = "default",
   maxLength,
+  secureTextEntry = false,
+  autoComplete,
 }: Props) {
   const { theme } = useTheme();
   const palette = colors[theme];
@@ -46,6 +50,10 @@ export default function FormField({
           placeholderTextColor={palette.textSecondary}
           keyboardType={keyboardType}
           maxLength={maxLength}
+          secureTextEntry={secureTextEntry}
+          autoComplete={autoComplete}
+          autoCapitalize={secureTextEntry ? "none" : undefined}
+          autoCorrect={secureTextEntry ? false : undefined}
           accessibilityLabel={label}
           className="flex-1 text-text text-base py-3" style={{ minWidth: 0, width: 0 }}
         />

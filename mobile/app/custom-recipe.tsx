@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createUserStorage } from "../lib/userStorage";
+import { useAuth } from "../contexts/AuthContext";
 import { apiGet } from "../lib/api";
 import { setMeal, loadPlan, type MealType } from "../lib/mealPlan";
 import { openPlannedMeal } from "../lib/mealNavigation";
@@ -42,12 +43,14 @@ type CustomIngredient = {
 };
 
 export default function CustomRecipeScreen() {
+  const { user } = useAuth();
+  const userStorage = createUserStorage(user?.id);
   const [allFoods, setAllFoods] = useState<Food[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [ingredients, setIngredients] = useState<CustomIngredient[]>([]);
   const [loading, setLoading] = useState(true);
-  const [userTier, setUserTier] = useState("free");
+  const [userTier, setUserTier] = useState("diamond");
 
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -66,8 +69,8 @@ export default function CustomRecipeScreen() {
   useEffect(() => {
     async function loadData() {
       try {
-        const tier = await AsyncStorage.getItem("@user_tier");
-        setUserTier(tier || "free");
+        const tier = await userStorage.getItem("@user_tier");
+        setUserTier(tier || "diamond");
 
         const data = await apiGet<Food[]>("/foods");
         setAllFoods(data);
@@ -161,7 +164,7 @@ export default function CustomRecipeScreen() {
     savingRef.current = true;
 
     try {
-      const currentPlan = await loadPlan(selectedDate, true);
+      const currentPlan = await loadPlan(user?.id, selectedDate, true);
 
       if (currentPlan[selectedMealType]) {
         setOverwriteWarningVisible(true);
@@ -202,7 +205,7 @@ export default function CustomRecipeScreen() {
       fat: Math.round(totals.fat * 10) / 10,
     };
 
-    await setMeal(selectedMealType, mealData, selectedDate, true);
+    await setMeal(user?.id, selectedMealType, mealData, selectedDate, true);
 
     setModalVisible(false);
     setOverwriteWarningVisible(false);

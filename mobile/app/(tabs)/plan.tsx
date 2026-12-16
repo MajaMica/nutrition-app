@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createUserStorage } from "../../lib/userStorage";
+import { useAuth } from "../../contexts/AuthContext";
 import { useProfile } from "../../hooks/useProfile";
 import { calculateDailyCalories } from "../../lib/calories";
 import { apiGetAuth, apiGet } from "../../lib/api";
@@ -43,6 +44,8 @@ const MEAL_TYPES: { id: MealType; labelKey: string }[] = [
 
 
 export default function PlanScreen() {
+  const { user } = useAuth();
+  const userStorage = createUserStorage(user?.id);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [indexes, setIndexes] = useState<Record<MealType, number>>({
@@ -52,7 +55,7 @@ export default function PlanScreen() {
     vecera: 0,
   });
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [userTier, setUserTier] = useState("free");
+  const [userTier, setUserTier] = useState("diamond");
 
   const {
     plan,
@@ -82,8 +85,8 @@ export default function PlanScreen() {
   );
 
   async function loadTier() {
-    const tier = await AsyncStorage.getItem("@user_tier");
-    setUserTier(tier || "free");
+    const tier = await userStorage.getItem("@user_tier");
+    setUserTier(tier || "diamond");
   }
 
   const { profile } = useProfile();

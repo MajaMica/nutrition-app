@@ -7,7 +7,6 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { CaptureProtection } from "react-native-capture-protection";
-import * as Updates from "expo-updates";
 import { OnboardingProvider } from "../contexts/OnboardingContext";
 import { LanguageProvider } from "../contexts/LanguageContext";
 import { ThemeProvider, useTheme, themeStyles } from "../contexts/ThemeContext";
@@ -16,13 +15,22 @@ import AuthLoadingScreen from "../components/auth/AuthLoadingScreen";
 
 function RootLayoutNav() {
   const { theme } = useTheme();
-  const { isReady, isAuthenticated, initializationError } = useAuth();
+  const {
+    isReady,
+    isAuthenticated,
+    isRecovering,
+    initializationError,
+    passwordResetCompleted,
+  } = useAuth();
 
   const canAccessApp =
-    isReady && !initializationError && isAuthenticated;
+    isReady && !initializationError && isAuthenticated && !isRecovering;
 
   const canAccessPublic =
-    isReady && !initializationError && !isAuthenticated;
+    isReady && !initializationError && !isAuthenticated && !isRecovering;
+
+  const canAccessRecovery =
+    isReady && !initializationError && isRecovering;
 
   return (
     <View style={themeStyles[theme]} className="flex-1 bg-background">
@@ -41,9 +49,19 @@ function RootLayoutNav() {
             <Stack.Screen name="auth/session-error" />
           </Stack.Protected>
 
+          <Stack.Protected guard={canAccessRecovery}>
+            <Stack.Screen
+              name="auth/reset-password"
+              options={{ gestureEnabled: false }}
+            />
+          </Stack.Protected>
+
           <Stack.Protected guard={canAccessPublic}>
-            <Stack.Screen name="index" />
+            <Stack.Protected guard={!passwordResetCompleted}>
+              <Stack.Screen name="index" />
+            </Stack.Protected>
             <Stack.Screen name="auth/login" />
+            <Stack.Screen name="auth/forgot-password" />
             <Stack.Screen name="auth/register" />
             <Stack.Screen name="onboarding/language" />
             <Stack.Screen name="onboarding/goal" />
@@ -65,6 +83,7 @@ function RootLayoutNav() {
             <Stack.Screen name="account/language" />
             <Stack.Screen name="account/notifications" />
             <Stack.Screen name="account/personal" />
+            <Stack.Screen name="account/security" />
             <Stack.Screen name="account/preferences" />
             <Stack.Screen name="account/subscription" />
             <Stack.Screen name="account/theme" />
@@ -91,12 +110,7 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   useEffect(() => {
-    if (
-      Platform.OS === "web" ||
-      __DEV__ ||
-      Updates.channel === "preview" ||
-      Updates.channel === "development"
-    ) return;
+    if (Platform.OS === "web") return;
 
     CaptureProtection.prevent({
       screenshot: true,

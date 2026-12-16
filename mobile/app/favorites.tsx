@@ -2,7 +2,8 @@ import { useState, useCallback } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createUserStorage } from "../lib/userStorage";
+import { useAuth } from "../contexts/AuthContext";
 import { useTranslation } from "../hooks/useTranslation";
 import { useTheme } from "../contexts/ThemeContext";
 import { colors } from "../theme/tokens";
@@ -15,6 +16,8 @@ import MealCategoryFilter from "../components/recipes/MealCategoryFilter";
 import RecipeCard from "../components/recipes/RecipeCard";
 
 export default function FavoritesScreen() {
+  const { user } = useAuth();
+  const userStorage = createUserStorage(user?.id);
   const [favorites, setFavorites] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState<RecipeCategory>("all");
@@ -34,7 +37,7 @@ export default function FavoritesScreen() {
   async function loadFavorites() {
     try {
       setLoading(true);
-      const raw = await AsyncStorage.getItem("favorite_recipes");
+      const raw = await userStorage.getItem("favorite_recipes");
       const favoriteIds = raw ? (JSON.parse(raw) as string[]) : [];
 
       if (favoriteIds.length === 0) {

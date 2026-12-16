@@ -7,6 +7,7 @@ import { useMealPlan } from "../../hooks/useMealPlan";
 import { apiGetAuth, apiGet } from "../../lib/api";
 import i18n from "../../locales";
 import DailyGoalCard from "../../components/home/DailyGoalCard";
+import BetaNotice from "../../components/home/BetaNotice";
 import NutritionAICard from "../../components/home/NutritionAICard";
 import TodayPlanCard from "../../components/home/TodayPlanCard";
 
@@ -80,6 +81,8 @@ export default function HomeScreen() {
             {userName || "..."} 👋
           </Text>
         </View>
+
+        <BetaNotice />
 
         <DailyGoalCard
           dailyGoal={dailyGoal}

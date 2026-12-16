@@ -39,3 +39,32 @@ export async function getCurrentUser() {
   if (error) throw error;
   return data.user;
 }
+
+export async function requestPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    email.trim()
+  );
+
+  if (error) throw error;
+}
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({
+    password,
+  });
+
+  if (error) throw error;
+}
+
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string
+) {
+  const { error } = await supabase.auth.updateUser({
+    current_password: currentPassword,
+    password: newPassword,
+  });
+
+  if (error) throw error;
+}

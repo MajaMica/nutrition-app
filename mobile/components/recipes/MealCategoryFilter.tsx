@@ -51,6 +51,9 @@ export default function MealCategoryFilter({
               borderRadius: 12,
               paddingHorizontal: 16,
               paddingVertical: 10,
+              minHeight: 44,
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
             <Text
@@ -59,6 +62,7 @@ export default function MealCategoryFilter({
                   ? theme === "dark" ? "#0D0D0D" : "#FFFFFF"
                   : palette.textSecondary,
                 fontSize: 13,
+                lineHeight: 18,
                 fontWeight: "600",
               }}
             >

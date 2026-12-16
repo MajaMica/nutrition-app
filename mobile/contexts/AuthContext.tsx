@@ -8,6 +8,10 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import {
+  hasPendingRecovery,
+  clearPendingRecovery,
+} from "../lib/passwordRecovery";
 
 type AuthContextValue = {
   session: Session | null;
@@ -16,6 +20,9 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   isRecovering: boolean;
   initializationError: boolean;
+  dismissRecovery: () => void;
+  passwordResetCompleted: boolean;
+  setPasswordResetCompleted: (completed: boolean) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(
@@ -30,51 +37,110 @@ export function AuthProvider({
   const [session, setSession] = useState<Session | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [isRecovering, setIsRecovering] = useState(false);
+  const [passwordResetCompleted, setPasswordResetCompleted] =
+    useState(false);
   const [initializationError, setInitializationError] =
     useState(false);
 
   useEffect(() => {
     let active = true;
-    let receivedAuthEvent = false;
+    let initializing = true;
+    let revision = 0;
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (!active) return;
+      if (!active || initializing) return;
 
-      receivedAuthEvent = true;
+      const currentRevision = ++revision;
 
-      setSession(nextSession);
-      setInitializationError(false);
-      setIsReady(true);
+      if (event === "SIGNED_OUT") {
+        setSession(null);
+        setIsReady(false);
+
+        void clearPendingRecovery()
+          .then(() => {
+            if (!active || revision !== currentRevision) return;
+
+            setIsRecovering(false);
+            setInitializationError(false);
+            setIsReady(true);
+          })
+          .catch(() => {
+            if (!active || revision !== currentRevision) return;
+
+            setInitializationError(true);
+            setIsReady(true);
+          });
+
+        return;
+      }
 
       if (event === "PASSWORD_RECOVERY") {
         setIsRecovering(true);
+        setSession(nextSession);
+        setInitializationError(false);
+        setIsReady(true);
+        return;
       }
 
-      if (event === "SIGNED_OUT") {
-        setIsRecovering(false);
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        setIsReady(false);
+
+        void hasPendingRecovery()
+          .then((pending) => {
+            if (!active || revision !== currentRevision) return;
+
+            setIsRecovering(pending);
+            setSession(nextSession);
+            setInitializationError(false);
+            setIsReady(true);
+          })
+          .catch(() => {
+            if (!active || revision !== currentRevision) return;
+
+            setSession(null);
+            setInitializationError(true);
+            setIsReady(true);
+          });
+
+        return;
       }
+
+      setSession(nextSession);
     });
 
     async function initialize() {
       try {
+        const pending = await hasPendingRecovery();
+
+        if (pending) {
+          const { error } = await supabase.auth.signOut({
+            scope: "local",
+          });
+
+          if (error) throw error;
+
+          await clearPendingRecovery();
+        }
+
         const { data, error } = await supabase.auth.getSession();
 
-        if (!active || receivedAuthEvent) return;
-
         if (error) throw error;
+        if (!active) return;
 
         setSession(data.session);
+        setIsRecovering(false);
+        setInitializationError(false);
       } catch {
-        if (!active || receivedAuthEvent) return;
+        if (!active) return;
 
         setSession(null);
         setInitializationError(true);
       } finally {
-        if (active) {
-          setIsReady(true);
-        }
+        initializing = false;
+
+        if (active) setIsReady(true);
       }
     }
 
@@ -94,8 +160,13 @@ export function AuthProvider({
       isAuthenticated: session !== null,
       isRecovering,
       initializationError,
+      passwordResetCompleted,
+      setPasswordResetCompleted,
+      dismissRecovery: () => {
+        if (!session) setIsRecovering(false);
+      },
     }),
-    [session, isReady, isRecovering, initializationError]
+    [session, isReady, isRecovering, initializationError, passwordResetCompleted]
   );
 
   return (

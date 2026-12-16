@@ -55,6 +55,12 @@ export default function ProfileScreen() {
       onPress: () => router.push("/account/preferences"),
     },
     {
+      id: "security",
+      label: t("account.security.title"),
+      icon: "shield-checkmark-outline",
+      onPress: () => router.push("/account/security"),
+    },
+    {
       id: "notifications",
       label: t("profile.notifications"),
       icon: "notifications-outline",
