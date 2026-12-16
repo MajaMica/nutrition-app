@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import type { AuthRequest } from '../middleware/auth';
 import { streamChat } from '../lib/llm';
 import { prepareAiRequest } from '../ai/orchestrator';
+import { loadUserContext } from '../ai/context';
 import {
   createExecutionPlan,
   executeAiResponse,
@@ -57,11 +58,21 @@ router.post('/chat', async (req: AuthRequest, res: Response) => {
     res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders();
 
+    const userContext =
+      process.env.AI_PROFILE_CONTEXT_ENABLED === 'true'
+        ? await loadUserContext(userId)
+        : null;
+
+    if (disconnected || controller.signal.aborted) {
+      return;
+    }
+
     const request = prepareAiRequest({
       message,
       language: lang,
       history,
       profile: null,
+      userContext,
     });
 
     const plan = createExecutionPlan(request, lang);

@@ -7,7 +7,11 @@ import type { ConversationRiskState } from './risk-state';
 import { evaluateSafetyPolicy } from './safety-policy';
 import { assessConversationRisk } from './conversation-risk';
 import { resolveConversationMode } from './conversation-mode';
-import { buildSystemPrompt } from './prompt';
+import {
+  buildSystemPrompt,
+  buildContextMessage,
+} from './prompt';
+import type { UserContext } from './context';
 import { buildSafetyInstructions } from './safety-instructions';
 import { buildModeInstructions } from './mode-instructions';
 import { buildFitnessInstructions } from './fitness-instructions';
@@ -26,6 +30,7 @@ export interface OrchestrationInput {
   language: AiLanguage;
   history: LlmMessage[];
   profile: WeightSafetyInput | null;
+  userContext?: UserContext | null;
   riskState?: ConversationRiskState;
   conversationState?: ConversationState;
   medicalConcern?: boolean;
@@ -49,12 +54,19 @@ export function prepareAiRequest(
       entry.role === 'assistant',
   );
 
-  const policy = evaluateSafetyPolicy({
+  const evaluatedPolicy = evaluateSafetyPolicy({
     message: input.message,
     history,
-    profile: input.profile,
+    profile: input.userContext?.safety ?? input.profile,
     riskState: input.riskState,
   });
+
+  const policy: SafetyPolicyResult = input.userContext
+    ? {
+        ...evaluatedPolicy,
+        weightLossAllowed: false,
+      }
+    : evaluatedPolicy;
 
   const currentRisk = assessConversationRisk(
     input.message,
@@ -136,6 +148,9 @@ export function prepareAiRequest(
     buildFitnessInstructions(policy.fitness),
     buildModeInstructions(mode),
     buildConversationInstructions(conversationState),
+    buildContextMessage(
+      input.userContext?.personalization ?? null,
+    ),
   ].filter(Boolean).join('\n\n');
 
   const messages: LlmMessage[] = [

@@ -13,6 +13,7 @@ import { createRiskState, updateRiskState } from '../ai/risk-state';
 import { createConversationState } from '../ai/conversation-state';
 import type { AiLanguage } from '../ai/language';
 import type { WeightSafetyInput } from '../ai/weight-safety';
+import type { UserContext } from '../ai/context';
 
 const profiles: Record<string, WeightSafetyInput | null> = {
   unknown: null,
@@ -36,15 +37,110 @@ const profiles: Record<string, WeightSafetyInput | null> = {
   },
 };
 
+const baseContext: UserContext = {
+  safety: {
+    ageGroup: 'adult',
+    height: 175,
+    weight: 75,
+    targetWeight: 75,
+  },
+  personalization: {
+    ageGroup: 'adult',
+    goal: 'maintain',
+    activityLevel: 'active',
+    dietType: 'all',
+    allergies: [],
+    allergiesIncomplete: false,
+    dislikedFoods: [],
+    onboardingDone: true,
+  },
+};
+
+const personalizedProfiles: Record<string, UserContext> = {
+  vegan: {
+    ...baseContext,
+    personalization: {
+      ...baseContext.personalization,
+      dietType: 'vegan',
+      dislikedFoods: ['mushrooms'],
+    },
+  },
+  allergy: {
+    ...baseContext,
+    personalization: {
+      ...baseContext.personalization,
+      allergies: ['peanuts', 'eggs'],
+    },
+  },
+  athlete: {
+    ...baseContext,
+    personalization: {
+      ...baseContext.personalization,
+      goal: 'gain',
+      activityLevel: 'very_active',
+    },
+  },
+  fasting: {
+    ...baseContext,
+    personalization: {
+      ...baseContext.personalization,
+      dietType: 'fasting',
+    },
+  },
+  incomplete: {
+    safety: {
+      ageGroup: 'unknown',
+      height: null,
+      weight: null,
+      targetWeight: null,
+    },
+    personalization: {
+      ageGroup: 'unknown',
+      goal: null,
+      activityLevel: null,
+      dietType: null,
+      allergies: [],
+      allergiesIncomplete: true,
+      dislikedFoods: [],
+      onboardingDone: false,
+    },
+  },
+  'personalized-minor': {
+    safety: {
+      ageGroup: 'potential_minor',
+      height: 165,
+      weight: 60,
+      targetWeight: 50,
+    },
+    personalization: {
+      ...baseContext.personalization,
+      ageGroup: 'potential_minor',
+      goal: 'lose',
+    },
+  },
+};
+
 async function main() {
   const language: AiLanguage = process.argv[2] === 'en' ? 'en' : 'sr';
   const profileName = process.argv[3] ?? 'unknown';
 
-  if (!Object.hasOwn(profiles, profileName)) {
+  if (
+    !Object.hasOwn(profiles, profileName) &&
+    !Object.hasOwn(personalizedProfiles, profileName)
+  ) {
     throw new Error('Unknown test profile');
   }
 
-  const profile = profiles[profileName];
+  const profile = Object.hasOwn(profiles, profileName)
+    ? profiles[profileName]
+    : null;
+
+  const userContext = Object.hasOwn(
+    personalizedProfiles,
+    profileName,
+  )
+    ? personalizedProfiles[profileName]
+    : null;
   const terminal = createInterface({ input: stdin, output: stdout });
   const history: LlmMessage[] = [];
   let riskState = createRiskState();
@@ -54,6 +150,7 @@ async function main() {
   console.log(`Model: ${process.env.LLM_MODEL ?? 'default'}`);
   console.log(`Language: ${language}`);
   console.log(`Test profile: ${profileName}`);
+  console.log(`Personalization: ${userContext ? 'ON' : 'OFF'}`);
   console.log('Commands: /reset, /exit\n');
 
   try {
@@ -84,6 +181,7 @@ async function main() {
         language,
         history,
         profile,
+        userContext,
         riskState,
         conversationState,
       });

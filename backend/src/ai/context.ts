@@ -1,10 +1,29 @@
 import { prisma } from '../lib/prisma';
+import { sanitizeProfileContext } from './profile-context';
+import type { ProfileContext } from './profile-context';
+import type {
+  AgeGroup,
+  WeightSafetyInput,
+} from './weight-safety';
 
-export async function loadUserContext(userId: string) {
+export interface UserContext {
+  safety: WeightSafetyInput;
+  personalization: ProfileContext & {
+    ageGroup: AgeGroup;
+    onboardingDone: boolean;
+  };
+}
+
+export async function loadUserContext(
+  userId: string,
+): Promise<UserContext | null> {
   const profile = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       birthYear: true,
+      height: true,
+      weight: true,
+      targetWeight: true,
       goal: true,
       activityLevel: true,
       dietType: true,
@@ -20,7 +39,7 @@ export async function loadUserContext(userId: string) {
 
   const currentYear = new Date().getUTCFullYear();
 
-  const ageGroup =
+  const ageGroup: AgeGroup =
     profile.birthYear === null ||
     profile.birthYear > currentYear ||
     profile.birthYear < currentYear - 120
@@ -30,14 +49,16 @@ export async function loadUserContext(userId: string) {
         : 'adult';
 
   return {
-    ageGroup,
-    goal: profile.goal,
-    activityLevel: profile.activityLevel,
-    dietType: profile.dietType,
-    allergies: profile.allergies,
-    dislikedFoods: profile.dislikedFoods,
-    onboardingDone: profile.onboardingDone,
+    safety: {
+      ageGroup,
+      height: profile.height,
+      weight: profile.weight,
+      targetWeight: profile.targetWeight,
+    },
+    personalization: {
+      ...sanitizeProfileContext(profile),
+      ageGroup,
+      onboardingDone: profile.onboardingDone,
+    },
   };
 }
-
-export type UserContext = Awaited<ReturnType<typeof loadUserContext>>;
