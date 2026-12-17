@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useProfile } from "../../hooks/useProfile";
 import { calculateDailyCalories } from "../../lib/calories";
 import { useMealPlan } from "../../hooks/useMealPlan";
-import { apiGetAuth, apiGet } from "../../lib/api";
+import { apiGetAuth } from "../../lib/api";
 import i18n from "../../locales";
 import DailyGoalCard from "../../components/home/DailyGoalCard";
 import BetaNotice from "../../components/home/BetaNotice";
@@ -38,19 +38,8 @@ export default function HomeScreen() {
   async function loadRecipes() {
     try {
       setLoading(true);
-      let data: Recipe[];
-      try {
-        data = await apiGetAuth<Recipe[]>("/recipes/suggestions");
-        if (data.length < 20) {
-          const allData = await apiGet<Recipe[]>("/recipes");
-          const existingIds = new Set(data.map(r => r.id));
-          const missing = allData.filter(r => !existingIds.has(r.id));
-          data = [...data, ...missing];
-        }
-      } catch {
-        data = await apiGet<Recipe[]>("/recipes");
-      }
-      setRecipes(data);
+      const data = await apiGetAuth<Recipe[]>("/recipes/suggestions");
+      setRecipes(data.slice(0, 6));
     } catch (e) {
       console.error(e);
     } finally {
@@ -59,16 +48,6 @@ export default function HomeScreen() {
   }
 
   const forYou = recipes.slice(0, 6);
-
-  if (loading || profileLoading || planLoading || !plan || !nutritionTotals) {
-    return (
-      <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#B3FF47" size="large" />
-        </View>
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
@@ -84,19 +63,29 @@ export default function HomeScreen() {
 
         <BetaNotice />
 
-        <DailyGoalCard
-          dailyGoal={dailyGoal}
-          calories={nutritionTotals.calories}
-          protein={nutritionTotals.protein}
-          carbs={nutritionTotals.carbs}
-          fat={nutritionTotals.fat}
-        />
+        {!profileLoading && !planLoading && nutritionTotals && (
+          <DailyGoalCard
+            dailyGoal={dailyGoal}
+            calories={nutritionTotals.calories}
+            protein={nutritionTotals.protein}
+            carbs={nutritionTotals.carbs}
+            fat={nutritionTotals.fat}
+          />
+        )}
 
         <NutritionAICard />
 
-        <TodayPlanCard plan={plan} />
+        {!planLoading && plan && (
+          <TodayPlanCard plan={plan} />
+        )}
 
-        <InspirationSection recipes={forYou} />
+        {loading ? (
+          <View className="py-6 items-center">
+            <ActivityIndicator color="#B3FF47" size="small" />
+          </View>
+        ) : forYou.length > 0 ? (
+          <InspirationSection recipes={forYou} />
+        ) : null}
 
         <CustomRecipeCard />
 

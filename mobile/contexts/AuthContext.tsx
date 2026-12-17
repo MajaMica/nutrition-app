@@ -52,9 +52,8 @@ export function AuthProvider({
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active || initializing) return;
 
-      const currentRevision = ++revision;
-
       if (event === "SIGNED_OUT") {
+        const currentRevision = ++revision;
         setSession(null);
         setIsReady(false);
 
@@ -77,6 +76,7 @@ export function AuthProvider({
       }
 
       if (event === "PASSWORD_RECOVERY") {
+        ++revision;
         setIsRecovering(true);
         setSession(nextSession);
         setInitializationError(false);
@@ -85,6 +85,7 @@ export function AuthProvider({
       }
 
       if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        const currentRevision = ++revision;
         setIsReady(false);
 
         void hasPendingRecovery()
@@ -112,7 +113,10 @@ export function AuthProvider({
 
     async function initialize() {
       try {
-        const pending = await hasPendingRecovery();
+        const [pending, initialSession] = await Promise.all([
+          hasPendingRecovery(),
+          supabase.auth.getSession(),
+        ]);
 
         if (pending) {
           const { error } = await supabase.auth.signOut({
@@ -124,7 +128,9 @@ export function AuthProvider({
           await clearPendingRecovery();
         }
 
-        const { data, error } = await supabase.auth.getSession();
+        const { data, error } = pending
+          ? await supabase.auth.getSession()
+          : initialSession;
 
         if (error) throw error;
         if (!active) return;
