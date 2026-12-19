@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import RecipeForm from "./pages/RecipeForm";
 import FoodsList from "./pages/FoodsList";
 import FoodForm from "./pages/FoodForm";
+import Users from "./pages/Users";
 
 function App() {
   const { status, isAuthorized, retry } = useAdminAuth();
@@ -113,6 +114,10 @@ function App() {
         <Route
           path="/foods/:id"
           element={isAuthorized ? <FoodForm /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/users"
+          element={isAuthorized ? <Users /> : <Navigate to="/login" replace />}
         />
         <Route
           path="*"
