@@ -105,8 +105,27 @@ model User {
   allergies       String[] @default([])
   dislikedFoods   String[] @default([]) @map("disliked_foods")
   onboardingDone  Boolean  @default(false) @map("onboarding_done")
+  tier            String   @default("free")
+  tierSource      String   @default("free") @map("tier_source")
+  tierExpiresAt   DateTime? @map("tier_expires_at")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   @@map("users")
+}
+
+model MembershipAuditLog {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  adminId    String   @map("admin_id")
+  adminEmail String   @map("admin_email")
+  action     String
+  before     Json?
+  after      Json?
+  reason     String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("membership_audit_logs")
 }
