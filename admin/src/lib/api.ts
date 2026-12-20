@@ -2,72 +2,76 @@ import { supabase } from "./supabase";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-async function getToken() {
-  const { data } = await supabase.auth.getSession();
-  return data.session?.access_token;
-}
+async function getToken(): Promise<string> {
+  const { data, error } = await supabase.auth.getSession();
 
-export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`);
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
-  return res.json();
-}
-
-export async function apiGetAuth<T>(path: string): Promise<T> {
-  const token = await getToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `API error: ${res.status}`);
+  if (error || !data.session?.access_token) {
+    throw new Error("Sesija je istekla. Prijavite se ponovo.");
   }
-  return res.json();
+
+  return data.session.access_token;
 }
 
-export async function apiPost<T>(path: string, body: any): Promise<T> {
-  const token = await getToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `API error: ${res.status}`);
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  authenticated = false
+): Promise<T> {
+  if (!API_URL) {
+    throw new Error("API URL nije konfigurisan.");
   }
-  return res.json();
-}
 
-export async function apiPut<T>(path: string, body: any): Promise<T> {
-  const token = await getToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `API error: ${res.status}`);
+  const headers = new Headers(options.headers);
+
+  if (authenticated) {
+    headers.set("Authorization", `Bearer ${await getToken()}`);
   }
-  return res.json();
+
+  if (options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.error || `API error: ${response.status}`);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json();
 }
 
-export async function apiDelete(path: string): Promise<void> {
-  const token = await getToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    method: "DELETE",
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-  });
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+export function apiGet<T>(path: string): Promise<T> {
+  return request<T>(path);
+}
+
+export function apiGetAuth<T>(path: string): Promise<T> {
+  return request<T>(path, {}, true);
+}
+
+export function apiPost<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(
+    path,
+    { method: "POST", body: JSON.stringify(body) },
+    true
+  );
+}
+
+export function apiPut<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(
+    path,
+    { method: "PUT", body: JSON.stringify(body) },
+    true
+  );
+}
+
+export function apiDelete(path: string): Promise<void> {
+  return request<void>(path, { method: "DELETE" }, true);
 }
