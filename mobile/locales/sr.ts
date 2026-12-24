@@ -243,6 +243,12 @@ export default {
       open: "Otvori Nemanja AI",
       action: "Započni razgovor",
     },
+    consultations: {
+      eyebrow: "1-NA-1 KONSULTACIJA",
+      title: "Konsultacija sa Nemanjom",
+      description: "Chat ili zakazani poziv, kad ti odgovara.",
+      action: "Zakaži konsultaciju",
+    },
     todayPlan: {
       title: "Moj današnji plan",
       action: "Otvori plan",

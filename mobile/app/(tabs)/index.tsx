@@ -24,6 +24,7 @@ import { colors } from "../../theme/tokens";
 import DailyGoalCard from "../../components/home/DailyGoalCard";
 import BetaNotice from "../../components/home/BetaNotice";
 import NutritionAICard from "../../components/home/NutritionAICard";
+import ConsultationCard from "../../components/home/ConsultationCard";
 import TodayPlanCard from "../../components/home/TodayPlanCard";
 
 import type { Recipe } from "../../types/recipe";
@@ -126,6 +127,7 @@ export default function HomeScreen() {
         )}
 
         <NutritionAICard />
+        <ConsultationCard />
 
         {!planLoading && plan && (
           <TodayPlanCard plan={plan} />

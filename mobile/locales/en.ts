@@ -242,6 +242,12 @@ export default {
       open: "Open Nemanja AI",
       action: "Start a conversation",
     },
+    consultations: {
+      eyebrow: "1-ON-1 CONSULTATION",
+      title: "Consultation with Nemanja",
+      description: "Chat or a scheduled call, whenever it suits you.",
+      action: "Book a consultation",
+    },
     todayPlan: {
       title: "Today's meal plan",
       action: "Open plan",
