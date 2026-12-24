@@ -5,6 +5,7 @@ import { UserProfile } from "../lib/calories";
 
 export type ProfileResponse = UserProfile & {
   effectiveTier: unknown;
+  features: unknown;
 };
 
 export function useProfile() {

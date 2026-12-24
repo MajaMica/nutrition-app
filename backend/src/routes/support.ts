@@ -7,6 +7,26 @@ import { acquireSupportMessageSlot } from '../lib/support-rate-limit';
 
 const router = Router();
 
+router.get('/unread', async (req: AuthRequest, res) => {
+  try {
+    const unread = await prisma.supportMessage.count({
+      where: {
+        userId: req.user!.id,
+        senderRole: 'admin',
+        readAt: null,
+      },
+    });
+
+    res.json({ unread });
+  } catch (error) {
+    console.error(
+      'Support unread count failed',
+      error instanceof Error ? error.name : 'Unknown error'
+    );
+    res.status(500).json({ error: 'Failed to load unread count' });
+  }
+});
+
 router.get('/messages', async (req: AuthRequest, res) => {
   try {
     const userId = req.user!.id;

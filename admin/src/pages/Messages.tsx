@@ -17,8 +17,9 @@ type SupportUser = {
 
 type SupportThread = {
   user: SupportUser;
-  lastMessageAt: string;
+  lastMessageAt: string | null;
   unreadCount: number;
+  hasAccess: boolean;
 };
 
 type SupportMessage = {
@@ -86,6 +87,7 @@ export default function Messages() {
   const [threads, setThreads] = useState<SupportThread[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -125,13 +127,22 @@ export default function Messages() {
     );
   }, []);
 
+  const query = search.trim().toLowerCase();
+  const visibleThreads = query
+    ? threads.filter(
+        (thread) =>
+          thread.user.email.toLowerCase().includes(query) ||
+          (thread.user.name ?? "").toLowerCase().includes(query)
+      )
+    : threads;
+
   return (
     <div className="min-h-screen p-4 sm:p-6 md:p-8 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold">Poruke</h1>
           <p className="text-text-secondary text-sm mt-1">
-            Razgovori korisnika sa podrškom.
+            Razgovori i korisnici sa pristupom podršci.
           </p>
         </div>
         <Link
@@ -151,7 +162,18 @@ export default function Messages() {
           } flex-col bg-surface border border-border rounded-2xl overflow-hidden`}
         >
           <div className="px-4 py-3 border-b border-border">
-            <h2 className="font-bold text-sm">Razgovori</h2>
+            <h2 className="font-bold text-sm">Kontakti</h2>
+          </div>
+
+          <div className="p-3 border-b border-border">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Pretraži po mejlu ili imenu..."
+              aria-label="Pretraga kontakata"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-primary"
+            />
           </div>
 
           <div className="flex-1 overflow-y-auto max-h-[65vh]">
@@ -159,13 +181,15 @@ export default function Messages() {
               <p className="p-4 text-text-secondary text-sm">Učitavanje...</p>
             )}
 
-            {!loading && threads.length === 0 && (
+            {!loading && visibleThreads.length === 0 && (
               <p className="p-4 text-text-secondary text-sm">
-                Još nema razgovora.
+                {search.trim()
+                  ? "Nema rezultata za tu pretragu."
+                  : "Nema korisnika sa pristupom."}
               </p>
             )}
 
-            {threads.map((thread) => {
+            {visibleThreads.map((thread) => {
               const selected = thread.user.id === selectedUserId;
 
               return (
@@ -185,10 +209,17 @@ export default function Messages() {
                       <p className="text-text-secondary text-xs mt-0.5">
                         {thread.user.name || "Bez imena"}
                       </p>
+                      {!thread.hasAccess && (
+                        <p className="text-amber-400 text-[11px] mt-0.5">
+                          Bez pristupa
+                        </p>
+                      )}
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0">
                       <span className="text-text-secondary text-[11px] whitespace-nowrap">
-                        {formatThreadTime(thread.lastMessageAt)}
+                        {thread.lastMessageAt
+                          ? formatThreadTime(thread.lastMessageAt)
+                          : "Nema poruka"}
                       </span>
                       {thread.unreadCount > 0 && (
                         <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-background">

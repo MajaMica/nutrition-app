@@ -1,8 +1,14 @@
 import { Router } from 'express';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth';
 import { parseLimit, parseOffset } from '../lib/pagination';
 import { parseBeforeDate, parseSupportMessage } from '../lib/support';
+import {
+  buildSupportAccessWhere,
+  SUPPORT_MESSAGES_FEATURE,
+  userHasSupportAccess,
+} from '../lib/support-access';
 
 const router = Router();
 
@@ -10,56 +16,72 @@ router.get('/threads', async (req: AuthRequest, res) => {
   try {
     const limit = parseLimit(req.query.limit);
     const offset = parseOffset(req.query.offset);
+    const now = new Date();
 
-    const groups = await prisma.supportMessage.groupBy({
-      by: ['userId'],
-      _max: { createdAt: true },
-      orderBy: { _max: { createdAt: 'desc' } },
-      take: limit + 1,
-      skip: offset,
-    });
-
-    const hasMore = groups.length > limit;
-    const page = hasMore ? groups.slice(0, limit) : groups;
-    const userIds = page.map((group) => group.userId);
-
-    const [users, unread] = await Promise.all([
-      prisma.user.findMany({
-        where: { id: { in: userIds } },
-        select: { id: true, email: true, name: true },
+    const [tierRules, lastMessages, unread] = await Promise.all([
+      prisma.featureTierAccess.findMany({
+        where: { feature: SUPPORT_MESSAGES_FEATURE },
+        select: { tier: true },
       }),
       prisma.supportMessage.groupBy({
         by: ['userId'],
-        where: {
-          userId: { in: userIds },
-          senderRole: 'user',
-          readAt: null,
-        },
+        _max: { createdAt: true },
+      }),
+      prisma.supportMessage.groupBy({
+        by: ['userId'],
+        where: { senderRole: 'user', readAt: null },
         _count: { _all: true },
       }),
     ]);
 
-    const usersById = new Map(users.map((user) => [user.id, user]));
+    const allowedTiers = new Set(tierRules.map((rule) => rule.tier));
+    const lastByUser = new Map(
+      lastMessages.map((row) => [row.userId, row._max.createdAt])
+    );
     const unreadByUser = new Map(
       unread.map((row) => [row.userId, row._count._all])
     );
+    const threadUserIds = [...lastByUser.keys()];
+    const accessWhere = buildSupportAccessWhere(allowedTiers, now);
+    const where: Prisma.UserWhereInput =
+      threadUserIds.length > 0
+        ? { OR: [accessWhere, { id: { in: threadUserIds } }] }
+        : accessWhere;
 
-    const threads = page.flatMap((group) => {
-      const user = usersById.get(group.userId);
-      const lastMessageAt = group._max.createdAt;
-
-      if (!user || !lastMessageAt) return [];
-
-      return [
-        {
-          user,
-          lastMessageAt,
-          unreadCount: unreadByUser.get(group.userId) ?? 0,
-        },
-      ];
+    const users = await prisma.user.findMany({
+      where,
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        tier: true,
+        tierExpiresAt: true,
+        featureGrants: { select: { feature: true } },
+      },
     });
 
-    res.json({ threads, hasMore });
+    const threads = users
+      .map((user) => ({
+        user: { id: user.id, email: user.email, name: user.name },
+        lastMessageAt: lastByUser.get(user.id) ?? null,
+        unreadCount: unreadByUser.get(user.id) ?? 0,
+        hasAccess: userHasSupportAccess(user, allowedTiers, now),
+      }))
+      .sort((left, right) => {
+        if (left.lastMessageAt && right.lastMessageAt) {
+          return right.lastMessageAt.getTime() - left.lastMessageAt.getTime();
+        }
+        if (left.lastMessageAt) return -1;
+        if (right.lastMessageAt) return 1;
+        return left.user.email.localeCompare(right.user.email);
+      });
+
+    const page = threads.slice(offset, offset + limit);
+
+    res.json({
+      threads: page,
+      hasMore: threads.length > offset + limit,
+    });
   } catch (error) {
     console.error(
       'Admin support threads failed',
