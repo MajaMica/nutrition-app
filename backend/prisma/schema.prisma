@@ -110,6 +110,8 @@ model User {
   tierExpiresAt   DateTime? @map("tier_expires_at")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
+  featureGrants   UserFeature[]
+  supportMessages SupportMessage[]
 
   @@map("users")
 }
@@ -128,4 +130,43 @@ model MembershipAuditLog {
   @@index([userId])
   @@index([createdAt])
   @@map("membership_audit_logs")
+}
+
+model FeatureTierAccess {
+  feature        String   @map("feature")
+  tier           String   @map("tier")
+  updatedById    String?  @map("updated_by_id")
+  updatedByEmail String?  @map("updated_by_email")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@id([feature, tier])
+  @@map("feature_tier_access")
+}
+
+model UserFeature {
+  userId         String   @map("user_id")
+  feature        String   @map("feature")
+  grantedById    String   @map("granted_by_id")
+  grantedByEmail String   @map("granted_by_email")
+  createdAt      DateTime @default(now()) @map("created_at")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, feature])
+  @@index([feature])
+  @@map("user_features")
+}
+
+model SupportMessage {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  senderId   String    @map("sender_id")
+  senderRole String    @map("sender_role")
+  body       String
+  readAt     DateTime? @map("read_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, senderRole, readAt])
+  @@map("support_messages")
 }
