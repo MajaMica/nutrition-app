@@ -81,6 +81,22 @@ export function parseMembershipUpdate(body: unknown): MembershipUpdateResult {
   };
 }
 
+export function resolveEffectiveTier(
+  tier: string,
+  tierExpiresAt: Date | null,
+  now: Date = new Date()
+): MembershipTier {
+  if (!isTier(tier) || tier === 'free') {
+    return 'free';
+  }
+
+  if (tierExpiresAt && tierExpiresAt <= now) {
+    return 'free';
+  }
+
+  return tier;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

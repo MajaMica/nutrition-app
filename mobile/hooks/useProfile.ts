@@ -3,13 +3,17 @@ import { useFocusEffect } from "expo-router";
 import { apiGetAuth } from "../lib/api";
 import { UserProfile } from "../lib/calories";
 
+export type ProfileResponse = UserProfile & {
+  effectiveTier: unknown;
+};
+
 export function useProfile() {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     try {
-      const data = await apiGetAuth<UserProfile>("/profile");
+      const data = await apiGetAuth<ProfileResponse>("/profile");
       setProfile(data);
     } catch {
       setProfile(null);

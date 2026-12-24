@@ -1,33 +1,12 @@
-import { useState, useEffect } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { createUserStorage } from "../lib/userStorage";
-import { useAuth } from "../contexts/AuthContext";
-import { useLanguage } from "../contexts/LanguageContext";
-import i18n from "../locales";
+import { useProfile } from "../hooks/useProfile";
+import { parseMembershipTier } from "../lib/membership";
 
 export default function PaywallScreen() {
-  const { user } = useAuth();
-  const userStorage = createUserStorage(user?.id);
-  const { language } = useLanguage();
-  const t = (key: string) => i18n.t(key);
-  const [currentTier, setCurrentTier] = useState("diamond");
-
-  useEffect(() => {
-    loadTier();
-  }, []);
-
-  async function loadTier() {
-    const savedTier = await userStorage.getItem("@user_tier");
-    if (savedTier) setCurrentTier(savedTier);
-  }
-
-  async function simulateUpgrade(tier: string) {
-    await userStorage.setItem("@user_tier", tier);
-    setCurrentTier(tier);
-    alert(`Uspešno simulirano: Sada ste ${tier.toUpperCase()} član!`);
-  }
+  const { profile } = useProfile();
+  const currentTier = parseMembershipTier(profile?.effectiveTier);
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
@@ -49,6 +28,9 @@ export default function PaywallScreen() {
           <Text className="text-textSecondary text-base text-center px-4">
             Izaberi paket koji najbolje odgovara tvojim ciljevima.
           </Text>
+          <Text className="text-textSecondary text-xs text-center px-6 mt-3">
+            Plaćanje još nije dostupno. Pristup se aktivira ručno.
+          </Text>
         </View>
 
         <View className={`bg-surface rounded-3xl p-5 mb-4 border ${currentTier === "free" ? "border-primary" : "border-border"}`}>
@@ -61,14 +43,10 @@ export default function PaywallScreen() {
             <Text className="text-text text-sm">✓ 1 obrok dnevno u Planu</Text>
             <Text className="text-text text-sm">✓ Osnovni proračun kalorija</Text>
           </View>
-          {currentTier === "free" ? (
+          {currentTier === "free" && (
             <View className="bg-primary/20 py-2 rounded-xl items-center">
               <Text className="text-primary font-bold text-sm">Trenutni paket</Text>
             </View>
-          ) : (
-            <Pressable onPress={() => simulateUpgrade("free")} className="border border-border py-2 rounded-xl items-center">
-              <Text className="text-text font-bold text-sm">Vrati se na Free</Text>
-            </Pressable>
           )}
         </View>
 
@@ -88,9 +66,9 @@ export default function PaywallScreen() {
               <Text className="text-primary font-bold text-sm">Trenutni paket</Text>
             </View>
           ) : (
-            <Pressable onPress={() => simulateUpgrade("premium")} className="bg-primary py-3 rounded-xl items-center">
-              <Text className="text-background font-bold text-sm">Simuliraj Premium</Text>
-            </Pressable>
+            <View className="border border-border py-3 rounded-xl items-center">
+              <Text className="text-textSecondary font-bold text-sm">Uskoro</Text>
+            </View>
           )}
         </View>
 
@@ -118,9 +96,9 @@ export default function PaywallScreen() {
               <Text className="text-primary font-bold text-sm">Trenutni paket</Text>
             </View>
           ) : (
-            <Pressable onPress={() => simulateUpgrade("diamond")} className="bg-[#B3FF47] py-3 rounded-xl items-center">
-              <Text className="text-black font-bold text-sm">Simuliraj Diamond</Text>
-            </Pressable>
+             <View className="border border-border py-3 rounded-xl items-center">
+              <Text className="text-textSecondary font-bold text-sm">Uskoro</Text>
+            </View>
           )}
         </View>
 

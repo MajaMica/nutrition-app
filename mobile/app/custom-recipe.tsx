@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import { createUserStorage } from "../lib/userStorage";
+import { parseMembershipTier } from "../lib/membership";
+import { useProfile } from "../hooks/useProfile";
 import { useAuth } from "../contexts/AuthContext";
 import { apiGet } from "../lib/api";
 import { setMeal, loadPlan, type MealType } from "../lib/mealPlan";
@@ -43,14 +44,11 @@ type CustomIngredient = {
 };
 
 export default function CustomRecipeScreen() {
-  const { user } = useAuth();
-  const userStorage = createUserStorage(user?.id);
   const [allFoods, setAllFoods] = useState<Food[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [ingredients, setIngredients] = useState<CustomIngredient[]>([]);
   const [loading, setLoading] = useState(true);
-  const [userTier, setUserTier] = useState("diamond");
 
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -65,13 +63,13 @@ export default function CustomRecipeScreen() {
 
 
   const hasAddedInitialFood = useRef(false);
+  const { user } = useAuth();
+  const { profile, loading: profileLoading } = useProfile();
+  const userTier = parseMembershipTier(profile?.effectiveTier);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const tier = await userStorage.getItem("@user_tier");
-        setUserTier(tier || "diamond");
-
         const data = await apiGet<Food[]>("/foods");
         setAllFoods(data);
       } catch (e) {
@@ -229,7 +227,7 @@ export default function CustomRecipeScreen() {
     }
   }
 
-  if (loading) {
+  if (loading || profileLoading) {
     return (
       <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
         <View className="flex-1 items-center justify-center">

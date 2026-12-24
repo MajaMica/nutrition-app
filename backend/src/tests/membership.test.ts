@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMembershipUpdate } from '../lib/membership';
+import { parseMembershipUpdate, resolveEffectiveTier } from '../lib/membership';
 
 const isoDate = '2027-01-31T00:00:00.000Z';
 
@@ -110,4 +110,41 @@ test('rejects invalid reasons', () => {
     parseMembershipUpdate({ tier: 'premium', reason: 'a'.repeat(501) }).ok,
     false,
   );
+});
+
+const now = new Date('2026-06-01T12:00:00.000Z');
+
+test('resolves the free tier as free regardless of expiration', () => {
+  assert.equal(resolveEffectiveTier('free', null, now), 'free');
+  assert.equal(
+    resolveEffectiveTier('free', new Date('2027-01-01T00:00:00.000Z'), now),
+    'free',
+  );
+});
+
+test('keeps paid tiers without an expiration', () => {
+  assert.equal(resolveEffectiveTier('premium', null, now), 'premium');
+  assert.equal(resolveEffectiveTier('diamond', null, now), 'diamond');
+});
+
+test('keeps paid tiers one millisecond before expiration', () => {
+  assert.equal(
+    resolveEffectiveTier('premium', new Date('2026-06-01T12:00:00.001Z'), now),
+    'premium',
+  );
+});
+
+test('drops expired paid tiers to free', () => {
+  assert.equal(
+    resolveEffectiveTier('premium', new Date('2026-06-01T11:59:59.999Z'), now),
+    'free',
+  );
+});
+
+test('expires a paid tier exactly at the expiration instant', () => {
+  assert.equal(resolveEffectiveTier('diamond', new Date(now), now), 'free');
+});
+
+test('treats unknown stored tiers as free', () => {
+  assert.equal(resolveEffectiveTier('gold', null, now), 'free');
 });

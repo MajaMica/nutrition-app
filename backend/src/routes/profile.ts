@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { prisma } from '../lib/prisma';
+import { prisma } from "../lib/prisma";
 import { authenticate, AuthRequest } from "../middleware/auth";
+import { resolveEffectiveTier } from "../lib/membership";
 
 const router = Router();
 
@@ -22,9 +23,13 @@ router.get("/", authenticate, async (req: AuthRequest, res) => {
       });
     }
 
-    res.json(user);
+    res.json({
+      ...user,
+      effectiveTier: resolveEffectiveTier(user.tier, user.tierExpiresAt),
+    });
   } catch (error) {
-    res.status(500).json({ error: String(error) });
+    console.error("Failed to load profile", error);
+    res.status(500).json({ error: "Failed to load profile" });
   }
 });
 
@@ -80,9 +85,13 @@ router.put("/", authenticate, async (req: AuthRequest, res) => {
       },
     });
 
-    res.json(user);
+    res.json({
+      ...user,
+      effectiveTier: resolveEffectiveTier(user.tier, user.tierExpiresAt),
+    });
   } catch (error) {
-    res.status(500).json({ error: String(error) });
+    console.error("Failed to update profile", error);
+    res.status(500).json({ error: "Failed to update profile" });
   }
 });
 
