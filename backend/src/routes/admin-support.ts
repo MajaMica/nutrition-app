@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth';
 import { parseLimit, parseOffset } from '../lib/pagination';
 import { parseBeforeDate, parseSupportMessage } from '../lib/support';
+import { notifySupportReply } from '../lib/push';
 import {
   buildSupportAccessWhere,
   SUPPORT_MESSAGES_FEATURE,
@@ -158,6 +159,8 @@ router.post('/threads/:userId/messages', async (req: AuthRequest, res) => {
         body: parsed.value.body,
       },
     });
+
+    void notifySupportReply(userId);
 
     res.status(201).json(message);
   } catch (error) {

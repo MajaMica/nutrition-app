@@ -15,6 +15,7 @@ import supportRouter from './routes/support';
 import adminSupportRouter from './routes/admin-support';
 import consultationsRouter from './routes/consultations';
 import adminConsultationsRouter from './routes/admin-consultations';
+import notificationsRouter from './routes/notifications';
 
 
 const app = express();
@@ -32,6 +33,7 @@ app.use('/admin/users', authenticate, requireAdmin, adminUsersRouter);
 app.use('/admin/features', authenticate, requireAdmin, adminFeaturesRouter);
 app.use('/admin/support', authenticate, requireAdmin, adminSupportRouter);
 app.use('/consultations', authenticate, consultationsRouter);
+app.use('/notifications', authenticate, notificationsRouter);
 app.use(
   '/admin/consultations',
   authenticate,

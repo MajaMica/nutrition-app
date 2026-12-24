@@ -58,6 +58,7 @@ Built with Expo, React Native, and TypeScript.
 - Recovery-specific navigation and session termination.
 - Localized authentication errors and reset confirmation.
 - User-scoped local application storage.
+- Push notifications for support replies and consultation updates.
 
 ### User Experience
 
@@ -86,6 +87,15 @@ The assistant supports:
 - Professional consultation guidance.
 
 The assistant is presented as a digital advisor rather than an impersonation of a human nutrition professional.
+
+### Push Notifications
+
+- Expo Push Service delivery with authenticated device registration.
+- Per-device language selection for notification copy.
+- Separate preferences for support messages and consultations.
+- Notification routing into support conversations and consultation details.
+- Android builds require Firebase `google-services.json` and FCM V1 credentials configured in EAS.
+- iOS builds require APNs credentials configured in EAS.
 
 ## AI Orchestration Engine
 
@@ -644,6 +654,10 @@ Recipe listing supports filters such as `mealType`, `dietType`, and `premium`.
 | GET | `/recipes/suggestions` | Retrieve recipe suggestions |
 | POST | `/ai/chat` | Execute an AI conversation request |
 | GET | `/ai/config` | Retrieve AI language and transport configuration |
+| POST | `/notifications/devices` | Register an Expo push token for the authenticated user |
+| DELETE | `/notifications/devices/:token` | Remove an Expo push token |
+| GET | `/notifications/preferences` | Retrieve notification preferences |
+| PUT | `/notifications/preferences` | Update a notification preference |
 
 ### Administrative Endpoints
 
@@ -1050,6 +1064,7 @@ The current architecture should not be interpreted as a certification of regulat
 - [x] Ambient Intelligence chat interface
 - [x] Native Android development build
 - [x] Automated AI engine test baseline
+- [x] Transactional push notifications
 - [x] Production AI backend integration
 - [x] Feature-flagged AI profile personalization
 - [x] Structured profile sanitization

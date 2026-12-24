@@ -113,6 +113,8 @@ model User {
   featureGrants   UserFeature[]
   supportMessages SupportMessage[]
   consultations   Consultation[]
+  pushDevices     PushDevice[]
+  notificationPreferences NotificationPreference[]
 
   @@map("users")
 }
@@ -212,4 +214,29 @@ model ConsultationMessage {
 
   @@index([consultationId, createdAt])
   @@map("consultation_messages")
+}
+
+model PushDevice {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  platform  String
+  language  String   @default("sr")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
+}
+
+model NotificationPreference {
+  userId    String   @map("user_id")
+  category  String
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category])
+  @@map("notification_preferences")
 }

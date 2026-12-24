@@ -8,6 +8,7 @@ import {
   parseConsultationSchedule,
 } from '../lib/consultations';
 import { parseSupportMessage } from '../lib/support';
+import { notifyConsultation } from '../lib/push';
 
 const router = Router();
 
@@ -129,6 +130,12 @@ router.post('/:id/accept', async (req: AuthRequest, res) => {
       select: adminConsultationSelect,
     });
 
+    if (!consultation) {
+      return res.status(404).json({ error: 'Consultation not found' });
+    }
+
+    void notifyConsultation(consultation.userId, consultation.id, 'accepted');
+
     res.json(consultation);
   } catch (error) {
     console.error(
@@ -165,6 +172,12 @@ router.post('/:id/close', async (req: AuthRequest, res) => {
       select: adminConsultationSelect,
     });
 
+    if (!consultation) {
+      return res.status(404).json({ error: 'Consultation not found' });
+    }
+
+    void notifyConsultation(consultation.userId, consultation.id, 'completed');
+
     res.json(consultation);
   } catch (error) {
     console.error(
@@ -185,10 +198,10 @@ router.post('/:id/messages', async (req: AuthRequest, res) => {
 
     const id = String(req.params.id);
 
-    const message = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const consultation = await tx.consultation.findUnique({
         where: { id },
-        select: { channel: true, status: true },
+        select: { channel: true, status: true, userId: true },
       });
 
       if (
@@ -199,7 +212,7 @@ router.post('/:id/messages', async (req: AuthRequest, res) => {
         return null;
       }
 
-      return tx.consultationMessage.create({
+      const message = await tx.consultationMessage.create({
         data: {
           consultationId: id,
           senderId: req.user!.id,
@@ -208,9 +221,11 @@ router.post('/:id/messages', async (req: AuthRequest, res) => {
         },
         select: messageSelect,
       });
+
+      return { message, userId: consultation.userId };
     });
 
-    if (!message) {
+    if (!result) {
       const existing = await prisma.consultation.findUnique({
         where: { id },
         select: { channel: true, status: true },
@@ -231,7 +246,9 @@ router.post('/:id/messages', async (req: AuthRequest, res) => {
         .json({ error: 'Consultation is not active' });
     }
 
-    res.status(201).json(message);
+    void notifyConsultation(result.userId, id, 'message');
+
+    res.status(201).json(result.message);
   } catch (error) {
     console.error(
       'Admin consultation message failed',
@@ -304,6 +321,12 @@ router.put('/:id/schedule', async (req: AuthRequest, res) => {
       select: adminConsultationSelect,
     });
 
+    if (!consultation) {
+      return res.status(404).json({ error: 'Consultation not found' });
+    }
+
+    void notifyConsultation(consultation.userId, consultation.id, 'scheduled');
+
     res.json(consultation);
   } catch (error) {
     console.error(
@@ -343,6 +366,12 @@ router.post('/:id/complete', async (req: AuthRequest, res) => {
       select: adminConsultationSelect,
     });
 
+    if (!consultation) {
+      return res.status(404).json({ error: 'Consultation not found' });
+    }
+
+    void notifyConsultation(consultation.userId, consultation.id, 'completed');
+
     res.json(consultation);
   } catch (error) {
     console.error(
@@ -377,6 +406,12 @@ router.post('/:id/cancel', async (req: AuthRequest, res) => {
       where: { id },
       select: adminConsultationSelect,
     });
+
+    if (!consultation) {
+      return res.status(404).json({ error: 'Consultation not found' });
+    }
+
+    void notifyConsultation(consultation.userId, consultation.id, 'cancelled');
 
     res.json(consultation);
   } catch (error) {

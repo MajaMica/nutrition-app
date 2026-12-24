@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { unregisterStoredPushDevice } from './push';
 
 export async function signUp(email: string, password: string, name: string) {
   const { data, error } = await supabase.auth.signUp({
@@ -24,6 +25,15 @@ export async function signIn(email: string, password: string) {
 }
 
 export async function signOut() {
+  try {
+    await unregisterStoredPushDevice();
+  } catch (error) {
+    console.warn(
+      'Push device unregister failed',
+      error instanceof Error ? error.name : 'Unknown error'
+    );
+  }
+
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }

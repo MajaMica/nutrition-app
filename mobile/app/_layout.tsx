@@ -11,6 +11,7 @@ import { OnboardingProvider } from "../contexts/OnboardingContext";
 import { LanguageProvider } from "../contexts/LanguageContext";
 import { ThemeProvider, useTheme, themeStyles } from "../contexts/ThemeContext";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
+import { PushNotificationsProvider } from "../contexts/PushNotificationsContext";
 import AuthLoadingScreen from "../components/auth/AuthLoadingScreen";
 
 function RootLayoutNav() {
@@ -130,9 +131,11 @@ export default function RootLayout() {
         <ThemeProvider>
           <LanguageProvider>
             <AuthProvider>
-              <OnboardingProvider>
-                <RootLayoutNav />
-              </OnboardingProvider>
+              <PushNotificationsProvider>
+                <OnboardingProvider>
+                  <RootLayoutNav />
+                </OnboardingProvider>
+              </PushNotificationsProvider>
             </AuthProvider>
           </LanguageProvider>
         </ThemeProvider>

@@ -43,6 +43,14 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#B3FF47",
+          "defaultChannel": "default"
+        }
+      ],
+      [
         "react-native-capture-protection",
         {
           "captureType": "fullMediaCapture"
