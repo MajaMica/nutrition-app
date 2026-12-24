@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { apiGetAuth, apiPut } from "../lib/api";
-
-type MembershipTier = "free" | "premium" | "diamond";
-type MembershipSource = "free" | "manual" | "beta" | "stripe";
+import type { FeatureRule } from "../lib/features";
+import {
+  MEMBERSHIP_TIERS,
+  TIER_LABELS,
+  type MembershipSource,
+  type MembershipTier,
+} from "../lib/membership";
 
 type AdminUser = {
   id: string;
@@ -13,6 +17,9 @@ type AdminUser = {
   tierSource: MembershipSource;
   tierExpiresAt: string | null;
   createdAt: string;
+  effectiveTier: MembershipTier;
+  grantedFeatures: string[];
+  effectiveFeatures: string[];
 };
 
 type UsersResponse = {
@@ -22,15 +29,12 @@ type UsersResponse = {
   skip: number;
 };
 
-const TIERS: MembershipTier[] = ["free", "premium", "diamond"];
+type FeaturesResponse = {
+  features: FeatureRule[];
+};
+
 const PAID_SOURCES: MembershipSource[] = ["manual", "beta", "stripe"];
 const PAGE_SIZE = 50;
-
-const TIER_LABELS: Record<MembershipTier, string> = {
-  free: "Free",
-  premium: "Premium",
-  diamond: "Diamond",
-};
 
 const SOURCE_LABELS: Record<MembershipSource, string> = {
   free: "Bez članstva",
@@ -49,6 +53,19 @@ function formatDate(value: string) {
   return new Date(value).toLocaleDateString("sr-RS");
 }
 
+function previewEffectiveTier(
+  tier: MembershipTier,
+  expires: string
+): MembershipTier {
+  if (tier === "free" || !expires) return tier;
+
+  const end = new Date(`${expires}T23:59:59.999Z`);
+
+  if (Number.isNaN(end.getTime())) return "free";
+
+  return end.getTime() > Date.now() ? tier : "free";
+}
+
 export default function Users() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
@@ -57,6 +74,8 @@ export default function Users() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<AdminUser | null>(null);
+  const [features, setFeatures] = useState<FeatureRule[]>([]);
+  const [featuresError, setFeaturesError] = useState("");
 
   const fetchUsers = useCallback(async (query: string, offset: number) => {
     const params = new URLSearchParams({
@@ -93,6 +112,26 @@ export default function Users() {
       clearTimeout(timer);
     };
   }, [search, fetchUsers]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    apiGetAuth<FeaturesResponse>("/admin/features")
+      .then((data) => {
+        if (!cancelled) setFeatures(data.features);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setFeaturesError(
+            e instanceof Error ? e.message : "Greška pri učitavanju pristupa"
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleLoadMore() {
     setLoadingMore(true);
@@ -141,6 +180,9 @@ export default function Users() {
 
       {loading && <p className="text-text-secondary">Učitavanje...</p>}
       {error && <p className="text-red-400 mb-4">{error}</p>}
+      {featuresError && (
+        <p className="text-red-400 text-sm mb-4">{featuresError}</p>
+      )}
 
       {!loading && users.length === 0 && (
         <div className="bg-surface border border-border rounded-xl p-8 md:p-12 text-center">
@@ -166,11 +208,28 @@ export default function Users() {
                 >
                   {TIER_LABELS[u.tier]}
                 </span>
+                {u.effectiveTier !== u.tier && (
+                  <span className="text-xs px-2 py-0.5 rounded-full border border-red-500/40 text-red-400">
+                    Isteklo
+                  </span>
+                )}
               </div>
               <p className="text-text-secondary text-sm mt-1">
                 {u.name || "Bez imena"} · {SOURCE_LABELS[u.tierSource]}
                 {u.tierExpiresAt && ` do ${formatDate(u.tierExpiresAt)}`}
               </p>
+              {u.effectiveFeatures.length > 0 && features.length > 0 && (
+                <p className="text-text-secondary text-xs mt-1">
+                  Pristupi:{" "}
+                  {u.effectiveFeatures
+                    .map(
+                      (key) =>
+                        features.find((feature) => feature.key === key)
+                          ?.label ?? key
+                    )
+                    .join(", ")}
+                </p>
+              )}
             </div>
             <button
               onClick={() => setEditing(u)}
@@ -195,6 +254,8 @@ export default function Users() {
       {editing && (
         <MembershipDialog
           user={editing}
+          features={features}
+          featuresError={featuresError}
           onClose={() => setEditing(null)}
           onSaved={handleSaved}
         />
@@ -205,11 +266,19 @@ export default function Users() {
 
 type MembershipDialogProps = {
   user: AdminUser;
+  features: FeatureRule[];
+  featuresError: string;
   onClose: () => void;
   onSaved: (user: AdminUser) => void;
 };
 
-function MembershipDialog({ user, onClose, onSaved }: MembershipDialogProps) {
+function MembershipDialog({
+  user,
+  features,
+  featuresError,
+  onClose,
+  onSaved,
+}: MembershipDialogProps) {
   const [tier, setTier] = useState<MembershipTier>(user.tier);
   const [source, setSource] = useState<MembershipSource>(
     user.tierSource === "free" ? "manual" : user.tierSource
@@ -218,8 +287,20 @@ function MembershipDialog({ user, onClose, onSaved }: MembershipDialogProps) {
     user.tierExpiresAt ? user.tierExpiresAt.slice(0, 10) : ""
   );
   const [reason, setReason] = useState("");
+  const [grantedFeatures, setGrantedFeatures] = useState<string[]>(
+    user.grantedFeatures
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const previewTier = previewEffectiveTier(tier, expires);
+
+  function toggleFeature(key: string) {
+    setGrantedFeatures((previous) =>
+      previous.includes(key)
+        ? previous.filter((value) => value !== key)
+        : [...previous, key]
+    );
+  }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -236,13 +317,14 @@ function MembershipDialog({ user, onClose, onSaved }: MembershipDialogProps) {
 
     try {
       const updated = await apiPut<AdminUser>(
-        `/admin/users/${user.id}/membership`,
+        `/admin/users/${user.id}/access`,
         {
           tier,
           tierSource: tier === "free" ? "free" : source,
           tierExpiresAt:
             tier === "free" || !expires ? null : `${expires}T23:59:59.999Z`,
           reason: reason.trim() || null,
+          features: grantedFeatures,
         }
       );
       onSaved(updated);
@@ -264,7 +346,7 @@ function MembershipDialog({ user, onClose, onSaved }: MembershipDialogProps) {
         aria-label="Članstvo korisnika"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="w-full max-w-md bg-surface border border-border rounded-2xl p-6"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-surface border border-border rounded-2xl p-6"
       >
         <h2 className="text-lg font-bold break-all">{user.email}</h2>
         <p className="text-text-secondary text-sm mt-1 mb-5">
@@ -281,7 +363,7 @@ function MembershipDialog({ user, onClose, onSaved }: MembershipDialogProps) {
               onChange={(e) => setTier(e.target.value as MembershipTier)}
               className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-white outline-none focus:border-primary"
             >
-              {TIERS.map((value) => (
+              {MEMBERSHIP_TIERS.map((value) => (
                 <option key={value} value={value}>
                   {TIER_LABELS[value]}
                 </option>
@@ -339,6 +421,59 @@ function MembershipDialog({ user, onClose, onSaved }: MembershipDialogProps) {
             />
           </label>
         </div>
+
+        {(features.length > 0 || featuresError) && (
+          <div className="mt-4">
+            <p className="text-sm text-text-secondary mb-1.5">
+              Dodatni pristupi
+            </p>
+            {featuresError ? (
+              <p className="text-red-400 text-sm">{featuresError}</p>
+            ) : (
+              <>
+                <p className="text-text-secondary text-xs mb-2">
+                  Važe i kada se nivo članstva promeni.
+                </p>
+                <div className="space-y-2">
+                  {features.map((feature) => {
+                    const includedByTier = feature.tiers.includes(previewTier);
+                    const granted = grantedFeatures.includes(feature.key);
+                    const status =
+                      includedByTier && granted
+                        ? "Aktivno (nivo i dodatno)"
+                        : includedByTier
+                        ? "Aktivno preko nivoa"
+                        : granted
+                        ? "Aktivno dodatno"
+                        : "Isključeno";
+
+                    return (
+                      <label
+                        key={feature.key}
+                        className="flex items-start gap-3 rounded-lg border border-border bg-background px-3 py-2.5 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={granted}
+                          onChange={() => toggleFeature(feature.key)}
+                          className="mt-0.5 h-4 w-4 accent-primary"
+                        />
+                        <span className="flex-1">
+                          <span className="block text-sm font-medium">
+                            {feature.label}
+                          </span>
+                          <span className="block text-text-secondary text-xs mt-0.5">
+                            {status}
+                          </span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {error && <p className="text-red-400 text-sm mt-4">{error}</p>}
 

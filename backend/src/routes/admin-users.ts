@@ -75,13 +75,19 @@ router.get('/', async (req: AuthRequest, res) => {
   }
 });
 
-router.put('/:id/membership', async (req: AuthRequest, res) => {
+router.put('/:id/access', async (req: AuthRequest, res) => {
   try {
     const userId = String(req.params.id);
-    const parsed = parseMembershipUpdate(req.body);
+    const parsedMembership = parseMembershipUpdate(req.body);
 
-    if (!parsed.ok) {
-      return res.status(400).json({ error: parsed.error });
+    if (!parsedMembership.ok) {
+      return res.status(400).json({ error: parsedMembership.error });
+    }
+
+    const parsedFeatures = parseFeatureList(req.body);
+
+    if (!parsedFeatures.ok) {
+      return res.status(400).json({ error: parsedFeatures.error });
     }
 
     const current = await prisma.user.findUnique({
@@ -93,101 +99,86 @@ router.put('/:id/membership', async (req: AuthRequest, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    const { tier, tierSource, tierExpiresAt, reason } = parsed.value;
-
-    const [updated] = await prisma.$transaction([
-      prisma.user.update({
-        where: { id: userId },
-        data: { tier, tierSource, tierExpiresAt },
-        select: userSummarySelect,
-      }),
-      prisma.membershipAuditLog.create({
-        data: {
-          userId,
-          adminId: req.user!.id,
-          adminEmail: req.user!.email,
-          action: tier === 'free' ? 'revoke' : 'grant',
-          before: snapshot(current),
-          after: snapshot({ tier, tierSource, tierExpiresAt }),
-          reason,
-        },
-      }),
-    ]);
-
-    const tierRules = await prisma.featureTierAccess.findMany({
-      select: { tier: true, feature: true },
-    });
-
-    res.json(toUserSummary(updated, tierRules, new Date()));
-  } catch (error) {
-    console.error('Admin membership update failed', error);
-    res.status(500).json({ error: 'Failed to update membership' });
-  }
-});
-
-router.put('/:id/features', async (req: AuthRequest, res) => {
-  try {
-    const userId = String(req.params.id);
-    const parsed = parseFeatureList(req.body);
-
-    if (!parsed.ok) {
-      return res.status(400).json({ error: parsed.error });
-    }
-
-    const current = await prisma.user.findUnique({
-      where: { id: userId },
-      select: userSummarySelect,
-    });
-
-    if (!current) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
+    const membership = parsedMembership.value;
+    const membershipChanged =
+      current.tier !== membership.tier ||
+      current.tierSource !== membership.tierSource ||
+      (current.tierExpiresAt?.getTime() ?? null) !==
+        (membership.tierExpiresAt?.getTime() ?? null);
     const { toAdd, toRemove } = diffFeatureGrants(
       current.featureGrants.map((grant) => grant.feature),
-      parsed.value
+      parsedFeatures.value
     );
 
-    if (toAdd.length > 0 || toRemove.length > 0) {
-      await prisma.$transaction([
-        ...toAdd.map((feature) =>
-          prisma.userFeature.create({
-            data: {
-              userId,
-              feature,
-              grantedById: req.user!.id,
-              grantedByEmail: req.user!.email,
-            },
-          })
-        ),
-        ...toRemove.map((feature) =>
-          prisma.userFeature.deleteMany({
-            where: { userId, feature },
-          })
-        ),
-        ...toAdd.map((feature) =>
-          prisma.membershipAuditLog.create({
-            data: {
-              userId,
-              adminId: req.user!.id,
-              adminEmail: req.user!.email,
-              action: 'feature_grant',
-              after: { feature },
-            },
-          })
-        ),
-        ...toRemove.map((feature) =>
-          prisma.membershipAuditLog.create({
-            data: {
-              userId,
-              adminId: req.user!.id,
-              adminEmail: req.user!.email,
-              action: 'feature_revoke',
-              before: { feature },
-            },
-          })
-        ),
-      ]);
+    const operations: Prisma.PrismaPromise<unknown>[] = [];
+
+    if (membershipChanged) {
+      operations.push(
+        prisma.user.update({
+          where: { id: userId },
+          data: {
+            tier: membership.tier,
+            tierSource: membership.tierSource,
+            tierExpiresAt: membership.tierExpiresAt,
+          },
+        }),
+        prisma.membershipAuditLog.create({
+          data: {
+            userId,
+            adminId: req.user!.id,
+            adminEmail: req.user!.email,
+            action: membership.tier === 'free' ? 'revoke' : 'grant',
+            before: snapshot(current),
+            after: snapshot(membership),
+            reason: membership.reason,
+          },
+        })
+      );
+    }
+
+    for (const feature of toAdd) {
+      operations.push(
+        prisma.userFeature.create({
+          data: {
+            userId,
+            feature,
+            grantedById: req.user!.id,
+            grantedByEmail: req.user!.email,
+          },
+        }),
+        prisma.membershipAuditLog.create({
+          data: {
+            userId,
+            adminId: req.user!.id,
+            adminEmail: req.user!.email,
+            action: 'feature_grant',
+            after: { feature },
+            reason: membership.reason,
+          },
+        })
+      );
+    }
+
+    for (const feature of toRemove) {
+      operations.push(
+        prisma.userFeature.deleteMany({
+          where: { userId, feature },
+        }),
+        prisma.membershipAuditLog.create({
+          data: {
+            userId,
+            adminId: req.user!.id,
+            adminEmail: req.user!.email,
+            action: 'feature_revoke',
+            before: { feature },
+            reason: membership.reason,
+          },
+        })
+      );
+    }
+
+    if (operations.length > 0) {
+      await prisma.$transaction(operations);
     }
 
     const [updated, tierRules] = await Promise.all([
@@ -206,8 +197,8 @@ router.put('/:id/features', async (req: AuthRequest, res) => {
 
     res.json(toUserSummary(updated, tierRules, new Date()));
   } catch (error) {
-    console.error('Admin feature update failed', error);
-    res.status(500).json({ error: 'Failed to update features' });
+    console.error('Admin access update failed', error);
+    res.status(500).json({ error: 'Failed to update access' });
   }
 });
 
