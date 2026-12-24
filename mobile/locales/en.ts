@@ -42,7 +42,6 @@ export default {
     statusOff: "Off",
     openSettings: "Open settings",
     permissionDenied: "Notifications are turned off in device settings.",
-    unavailable: "Push notifications are available in the mobile app on a physical device.",
     registerError: "Unable to connect this device. Please try again.",
     types: "Notification types",
     support: "Support messages",

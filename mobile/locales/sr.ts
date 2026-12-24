@@ -42,7 +42,6 @@ export default {
     statusOff: "Isključeno",
     openSettings: "Otvori podešavanja",
     permissionDenied: "Obaveštenja su isključena u podešavanjima uređaja.",
-    unavailable: "Push obaveštenja su dostupna u mobilnoj aplikaciji na fizičkom uređaju.",
     registerError: "Nije moguće povezati uređaj. Pokušaj ponovo.",
     types: "Vrste obaveštenja",
     support: "Poruke podrške",

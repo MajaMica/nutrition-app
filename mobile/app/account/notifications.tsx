@@ -128,24 +128,7 @@ export default function NotificationsScreen() {
     }
 
     if (permissionStatus === "unavailable") {
-      return (
-        <View
-          className="flex-row items-start gap-2 rounded-2xl border px-4 py-3"
-          style={{
-            borderColor: palette.border,
-            backgroundColor: palette.background,
-          }}
-        >
-          <Ionicons
-            name="notifications-off-outline"
-            size={18}
-            color={palette.textSecondary}
-          />
-          <Text className="flex-1 text-textSecondary text-xs leading-5">
-            {t("notifications.unavailable")}
-          </Text>
-        </View>
-      );
+      return null;
     }
 
     if (permissionStatus === "denied") {
