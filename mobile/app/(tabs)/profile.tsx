@@ -6,6 +6,7 @@ import { signOut } from "../../lib/auth";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useAccountProfile } from "../../hooks/useAccountProfile";
+import { SUPPORT_MESSAGES_FEATURE } from "../../lib/features";
 import ProfileHeader from "../../components/profile/ProfileHeader";
 import ProfileSection from "../../components/profile/ProfileSection";
 import LogoutButton from "../../components/profile/LogoutButton";
@@ -41,7 +42,21 @@ export default function ProfileScreen() {
     }
   }
 
+  const supportItems: ProfileMenuItemData[] = user?.features.includes(
+    SUPPORT_MESSAGES_FEATURE
+  )
+    ? [
+        {
+          id: "messages",
+          label: t("profile.messages"),
+          icon: "chatbubbles-outline",
+          onPress: () => router.push("/account/messages"),
+        },
+      ]
+    : [];
+
   const accountItems: ProfileMenuItemData[] = [
+    ...supportItems,
     {
       id: "personal",
       label: t("profile.personalInfo"),

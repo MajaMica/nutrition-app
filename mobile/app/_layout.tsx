@@ -81,6 +81,7 @@ function RootLayoutNav() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="account/about" />
             <Stack.Screen name="account/language" />
+            <Stack.Screen name="account/messages" />
             <Stack.Screen name="account/notifications" />
             <Stack.Screen name="account/personal" />
             <Stack.Screen name="account/security" />

@@ -1,11 +1,19 @@
 import { useState, useCallback } from "react";
 import { useFocusEffect } from "expo-router";
 import { apiGetAuth } from "../lib/api";
+import { parseFeatureKeys } from "../lib/features";
 import { supabase } from "../lib/supabase";
 
 export type AccountProfile = {
   name: string | null;
   email: string;
+  features: string[];
+};
+
+type ProfilePayload = {
+  name: string | null;
+  email: string;
+  features: unknown;
 };
 
 export function useAccountProfile() {
@@ -25,7 +33,13 @@ export function useAccountProfile() {
           let profile: AccountProfile;
 
           try {
-            profile = await apiGetAuth<AccountProfile>("/profile");
+            const data = await apiGetAuth<ProfilePayload>("/profile");
+
+            profile = {
+              name: data.name,
+              email: data.email,
+              features: parseFeatureKeys(data.features),
+            };
           } catch {
             const { data, error } = await supabase.auth.getUser();
 
@@ -38,6 +52,7 @@ export function useAccountProfile() {
             profile = {
               name: typeof name === "string" ? name : null,
               email: data.user.email ?? "",
+              features: [],
             };
           }
 
