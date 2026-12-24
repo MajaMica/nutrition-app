@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { authenticate, AuthRequest } from "../middleware/auth";
 import { resolveEffectiveTier } from "../lib/membership";
+import { getFeatureKeysForUser } from "../lib/feature-access";
 
 const router = Router();
 
@@ -23,9 +24,12 @@ router.get("/", authenticate, async (req: AuthRequest, res) => {
       });
     }
 
+    const features = await getFeatureKeysForUser(user);
+
     res.json({
       ...user,
       effectiveTier: resolveEffectiveTier(user.tier, user.tierExpiresAt),
+      features,
     });
   } catch (error) {
     console.error("Failed to load profile", error);
@@ -85,9 +89,12 @@ router.put("/", authenticate, async (req: AuthRequest, res) => {
       },
     });
 
+    const features = await getFeatureKeysForUser(user);
+
     res.json({
       ...user,
       effectiveTier: resolveEffectiveTier(user.tier, user.tierExpiresAt),
+      features,
     });
   } catch (error) {
     console.error("Failed to update profile", error);

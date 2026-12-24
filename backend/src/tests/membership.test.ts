@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMembershipUpdate, resolveEffectiveTier } from '../lib/membership';
+import {
+  parseMembershipTierList,
+  parseMembershipUpdate,
+  resolveEffectiveTier,
+} from '../lib/membership';
 
 const isoDate = '2027-01-31T00:00:00.000Z';
 
@@ -147,4 +151,20 @@ test('expires a paid tier exactly at the expiration instant', () => {
 
 test('treats unknown stored tiers as free', () => {
   assert.equal(resolveEffectiveTier('gold', null, now), 'free');
+});
+test('parses tier lists in canonical order', () => {
+  assert.deepEqual(parseMembershipTierList(['diamond', 'premium', 'diamond']), [
+    'premium',
+    'diamond',
+  ]);
+});
+
+test('accepts an empty tier list', () => {
+  assert.deepEqual(parseMembershipTierList([]), []);
+});
+
+test('rejects invalid tier lists', () => {
+  for (const value of [null, 'premium', ['gold'], [null], ['premium', 7]]) {
+    assert.equal(parseMembershipTierList(value), null);
+  }
 });

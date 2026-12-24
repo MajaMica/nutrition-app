@@ -9,6 +9,7 @@ import profileRouter from './routes/profile';
 import uploadRouter from './routes/upload';
 import aiChatRouter from './routes/ai-chat';
 import adminUsersRouter from './routes/admin-users';
+import adminFeaturesRouter from './routes/admin-features';
 
 
 const app = express();
@@ -23,6 +24,7 @@ app.use('/profile', profileRouter);
 app.use('/upload', uploadRouter);
 app.use('/ai', authenticate, aiChatRouter);
 app.use('/admin/users', authenticate, requireAdmin, adminUsersRouter);
+app.use('/admin/features', authenticate, requireAdmin, adminFeaturesRouter);
 
 app.get('/health', async (req, res) => {
   try {

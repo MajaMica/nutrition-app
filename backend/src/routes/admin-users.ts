@@ -2,7 +2,14 @@ import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth';
-import { parseMembershipUpdate } from '../lib/membership';
+import { parseMembershipUpdate, resolveEffectiveTier } from '../lib/membership';
+import {
+  diffFeatureGrants,
+  isFeatureKey,
+  parseFeatureList,
+  resolveFeatures,
+  type FeatureTierRule,
+} from '../lib/features';
 
 const router = Router();
 
@@ -17,7 +24,12 @@ const userSummarySelect = {
   tierSource: true,
   tierExpiresAt: true,
   createdAt: true,
+  featureGrants: { select: { feature: true } },
 } satisfies Prisma.UserSelect;
+
+type UserSummaryRow = Prisma.UserGetPayload<{
+  select: typeof userSummarySelect;
+}>;
 
 router.get('/', async (req: AuthRequest, res) => {
   try {
@@ -35,7 +47,7 @@ router.get('/', async (req: AuthRequest, res) => {
         }
       : {};
 
-    const [users, total] = await Promise.all([
+    const [users, total, tierRules] = await Promise.all([
       prisma.user.findMany({
         where,
         orderBy: { createdAt: 'desc' },
@@ -44,9 +56,19 @@ router.get('/', async (req: AuthRequest, res) => {
         select: userSummarySelect,
       }),
       prisma.user.count({ where }),
+      prisma.featureTierAccess.findMany({
+        select: { tier: true, feature: true },
+      }),
     ]);
 
-    res.json({ users, total, take, skip });
+    const now = new Date();
+
+    res.json({
+      users: users.map((user) => toUserSummary(user, tierRules, now)),
+      total,
+      take,
+      skip,
+    });
   } catch (error) {
     console.error('Admin user list failed', error);
     res.status(500).json({ error: 'Failed to load users' });
@@ -92,12 +114,125 @@ router.put('/:id/membership', async (req: AuthRequest, res) => {
       }),
     ]);
 
-    res.json(updated);
+    const tierRules = await prisma.featureTierAccess.findMany({
+      select: { tier: true, feature: true },
+    });
+
+    res.json(toUserSummary(updated, tierRules, new Date()));
   } catch (error) {
     console.error('Admin membership update failed', error);
     res.status(500).json({ error: 'Failed to update membership' });
   }
 });
+
+router.put('/:id/features', async (req: AuthRequest, res) => {
+  try {
+    const userId = String(req.params.id);
+    const parsed = parseFeatureList(req.body);
+
+    if (!parsed.ok) {
+      return res.status(400).json({ error: parsed.error });
+    }
+
+    const current = await prisma.user.findUnique({
+      where: { id: userId },
+      select: userSummarySelect,
+    });
+
+    if (!current) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const { toAdd, toRemove } = diffFeatureGrants(
+      current.featureGrants.map((grant) => grant.feature),
+      parsed.value
+    );
+
+    if (toAdd.length > 0 || toRemove.length > 0) {
+      await prisma.$transaction([
+        ...toAdd.map((feature) =>
+          prisma.userFeature.create({
+            data: {
+              userId,
+              feature,
+              grantedById: req.user!.id,
+              grantedByEmail: req.user!.email,
+            },
+          })
+        ),
+        ...toRemove.map((feature) =>
+          prisma.userFeature.deleteMany({
+            where: { userId, feature },
+          })
+        ),
+        ...toAdd.map((feature) =>
+          prisma.membershipAuditLog.create({
+            data: {
+              userId,
+              adminId: req.user!.id,
+              adminEmail: req.user!.email,
+              action: 'feature_grant',
+              after: { feature },
+            },
+          })
+        ),
+        ...toRemove.map((feature) =>
+          prisma.membershipAuditLog.create({
+            data: {
+              userId,
+              adminId: req.user!.id,
+              adminEmail: req.user!.email,
+              action: 'feature_revoke',
+              before: { feature },
+            },
+          })
+        ),
+      ]);
+    }
+
+    const [updated, tierRules] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: userSummarySelect,
+      }),
+      prisma.featureTierAccess.findMany({
+        select: { tier: true, feature: true },
+      }),
+    ]);
+
+    if (!updated) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json(toUserSummary(updated, tierRules, new Date()));
+  } catch (error) {
+    console.error('Admin feature update failed', error);
+    res.status(500).json({ error: 'Failed to update features' });
+  }
+});
+
+function toUserSummary(
+  user: UserSummaryRow,
+  tierRules: readonly FeatureTierRule[],
+  now: Date
+) {
+  const grantedFeatures = user.featureGrants
+    .map((grant) => grant.feature)
+    .filter(isFeatureKey);
+
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    tier: user.tier,
+    tierSource: user.tierSource,
+    tierExpiresAt: user.tierExpiresAt,
+    createdAt: user.createdAt,
+    effectiveTier: resolveEffectiveTier(user.tier, user.tierExpiresAt, now),
+    grantedFeatures,
+    effectiveFeatures: resolveFeatures(user, tierRules, grantedFeatures, now),
+  };
+}
 
 function snapshot(state: {
   tier: string;

@@ -81,6 +81,23 @@ export function parseMembershipUpdate(body: unknown): MembershipUpdateResult {
   };
 }
 
+export function parseMembershipTierList(value: unknown): MembershipTier[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+
+  const selected = new Set<MembershipTier>();
+
+  for (const item of value) {
+    if (!isTier(item)) {
+      return null;
+    }
+    selected.add(item);
+  }
+
+  return MEMBERSHIP_TIERS.filter((tier) => selected.has(tier));
+}
+
 export function resolveEffectiveTier(
   tier: string,
   tierExpiresAt: Date | null,
