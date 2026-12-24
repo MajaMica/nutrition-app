@@ -655,7 +655,7 @@ Recipe listing supports filters such as `mealType`, `dietType`, and `premium`.
 | POST | `/ai/chat` | Execute an AI conversation request |
 | GET | `/ai/config` | Retrieve AI language and transport configuration |
 | POST | `/notifications/devices` | Register an Expo push token for the authenticated user |
-| DELETE | `/notifications/devices/:token` | Remove an Expo push token |
+| DELETE | `/notifications/devices` | Remove an Expo push token |
 | GET | `/notifications/preferences` | Retrieve notification preferences |
 | PUT | `/notifications/preferences` | Update a notification preference |
 

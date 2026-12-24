@@ -154,7 +154,7 @@ export async function unregisterStoredPushDevice(): Promise<void> {
 
   if (!token) return;
 
-  await apiDelete(`/notifications/devices/${encodeURIComponent(token)}`);
+  await apiDelete("/notifications/devices", { token });
   await AsyncStorage.removeItem(PUSH_TOKEN_STORAGE_KEY);
 }
 

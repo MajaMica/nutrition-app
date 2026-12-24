@@ -120,7 +120,7 @@ export function normalizeNotificationLanguage(
 export function isExpoPushToken(value: unknown): value is string {
   return (
     typeof value === 'string' &&
-    /^(?:ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]{8,200}\]$/.test(value)
+    /^(?:ExponentPushToken|ExpoPushToken)\[[^\s\]]{8,200}\]$/.test(value)
   );
 }
 
@@ -161,6 +161,22 @@ export function parsePushDeviceToken(value: unknown): string | null {
   const token = value.trim();
 
   return isExpoPushToken(token) ? token : null;
+}
+
+export function parsePushDeviceRemoval(
+  body: unknown
+): ParseResult<{ token: string }> {
+  if (!isRecord(body)) {
+    return { ok: false, error: 'Invalid request body' };
+  }
+
+  const token = parsePushDeviceToken(body.token);
+
+  if (!token) {
+    return { ok: false, error: 'Invalid push token' };
+  }
+
+  return { ok: true, value: { token } };
 }
 
 export function parseNotificationPreferenceUpdate(

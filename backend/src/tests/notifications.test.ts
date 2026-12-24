@@ -8,6 +8,7 @@ import {
   isExpoPushToken,
   normalizeNotificationLanguage,
   parseNotificationPreferenceUpdate,
+  parsePushDeviceRemoval,
   parsePushDeviceRegistration,
   parsePushDeviceToken,
   sendExpoPushMessages,
@@ -86,11 +87,17 @@ test('rejects malformed push device registrations', () => {
 test('parses push tokens only in a recognized format', () => {
   assert.equal(isExpoPushToken(tokenA), true);
   assert.equal(isExpoPushToken('ExpoPushToken[abcdefghij]'), true);
+  assert.equal(isExpoPushToken('ExponentPushToken[abc.def~ghi]'), true);
   assert.equal(isExpoPushToken('ExponentPushToken[]'), false);
   assert.equal(isExpoPushToken('ExponentPushToken[short]'), false);
   assert.equal(isExpoPushToken('ExponentPushToken[invalid token]'), false);
   assert.equal(parsePushDeviceToken(` ${tokenA} `), tokenA);
   assert.equal(parsePushDeviceToken('nope'), null);
+  assert.deepEqual(parsePushDeviceRemoval({ token: tokenA }), {
+    ok: true,
+    value: { token: tokenA },
+  });
+  assert.equal(parsePushDeviceRemoval({ token: 'nope' }).ok, false);
 });
 
 test('parses notification preference updates', () => {

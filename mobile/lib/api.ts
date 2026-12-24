@@ -62,13 +62,15 @@ export async function apiPut<T>(path: string, body: any): Promise<T> {
   return res.json();
 }
 
-export async function apiDelete(path: string): Promise<void> {
+export async function apiDelete(path: string, body?: unknown): Promise<void> {
   const token = await getToken();
   const res = await fetch(`${API_URL}${path}`, {
     method: "DELETE",
     headers: {
+      ...(body !== undefined && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
     },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
   });
   if (!res.ok) throw new Error(`API error: ${res.status}`);
 }

@@ -5,8 +5,8 @@ import {
   buildNotificationPreferences,
   MAX_PUSH_DEVICES_PER_USER,
   parseNotificationPreferenceUpdate,
+  parsePushDeviceRemoval,
   parsePushDeviceRegistration,
-  parsePushDeviceToken,
 } from '../lib/notifications';
 
 const router = Router();
@@ -64,18 +64,18 @@ router.post('/devices', async (req: AuthRequest, res) => {
   }
 });
 
-router.delete('/devices/:token', async (req: AuthRequest, res) => {
+router.delete('/devices', async (req: AuthRequest, res) => {
   try {
-    const token = parsePushDeviceToken(req.params.token);
+    const parsed = parsePushDeviceRemoval(req.body);
 
-    if (!token) {
-      return res.status(400).json({ error: 'Invalid push token' });
+    if (!parsed.ok) {
+      return res.status(400).json({ error: parsed.error });
     }
 
     await prisma.pushDevice.deleteMany({
       where: {
         userId: req.user!.id,
-        token,
+        token: parsed.value.token,
       },
     });
 
