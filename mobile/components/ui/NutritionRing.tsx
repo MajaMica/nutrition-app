@@ -63,9 +63,7 @@ export default function NutritionRing({
             strokeLinecap="round"
             strokeDasharray={[circumference, circumference]}
             strokeDashoffset={circumference * (1 - progress / 100)}
-            rotation={-90}
-            originX={center}
-            originY={center}
+            transform={`rotate(-90 ${center} ${center})`}
           />
         )}
         </Svg>
