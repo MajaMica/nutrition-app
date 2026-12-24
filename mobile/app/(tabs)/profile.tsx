@@ -58,6 +58,12 @@ export default function ProfileScreen() {
   const accountItems: ProfileMenuItemData[] = [
     ...supportItems,
     {
+      id: "consultations",
+      label: t("profile.consultations"),
+      icon: "headset-outline",
+      onPress: () => router.push("/account/consultations"),
+    },
+    {
       id: "personal",
       label: t("profile.personalInfo"),
       icon: "person-outline",

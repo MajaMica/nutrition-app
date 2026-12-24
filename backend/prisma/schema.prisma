@@ -112,6 +112,7 @@ model User {
   updatedAt       DateTime @updatedAt @map("updated_at")
   featureGrants   UserFeature[]
   supportMessages SupportMessage[]
+  consultations   Consultation[]
 
   @@map("users")
 }
@@ -169,4 +170,46 @@ model SupportMessage {
   @@index([userId, createdAt])
   @@index([userId, senderRole, readAt])
   @@map("support_messages")
+}
+
+model Consultation {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  channel          String
+  status           String    @default("pending")
+  paymentStatus    String    @default("unpaid") @map("payment_status")
+  paymentProvider  String?   @map("payment_provider")
+  paidAt           DateTime? @map("paid_at")
+  amountCents      Int       @default(500) @map("amount_cents")
+  currency         String    @default("EUR")
+  userMessageCount Int       @default(0) @map("user_message_count")
+  contactPhone     String?   @map("contact_phone")
+  proposedAt       DateTime? @map("proposed_at")
+  scheduledAt      DateTime? @map("scheduled_at")
+  meetingLink      String?   @map("meeting_link")
+  openKey          String?   @unique @map("open_key")
+  startedAt        DateTime? @map("started_at")
+  completedAt      DateTime? @map("completed_at")
+  cancelledAt      DateTime? @map("cancelled_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages         ConsultationMessage[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("consultations")
+}
+
+model ConsultationMessage {
+  id             String       @id @default(uuid())
+  consultationId String       @map("consultation_id")
+  senderId       String       @map("sender_id")
+  senderRole     String       @map("sender_role")
+  body           String
+  createdAt      DateTime     @default(now()) @map("created_at")
+  consultation   Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+
+  @@index([consultationId, createdAt])
+  @@map("consultation_messages")
 }

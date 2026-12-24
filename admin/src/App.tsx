@@ -10,6 +10,7 @@ import FoodForm from "./pages/FoodForm";
 import Users from "./pages/Users";
 import Features from "./pages/Features";
 import Messages from "./pages/Messages";
+import Consultations from "./pages/Consultations";
 
 function App() {
   const { status, isAuthorized, retry } = useAdminAuth();
@@ -128,6 +129,12 @@ function App() {
         <Route
           path="/messages"
           element={isAuthorized ? <Messages /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/consultations"
+          element={
+            isAuthorized ? <Consultations /> : <Navigate to="/login" replace />
+          }
         />
         <Route
           path="*"

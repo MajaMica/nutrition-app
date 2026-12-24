@@ -80,6 +80,9 @@ function RootLayoutNav() {
           <Stack.Protected guard={canAccessApp}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="account/about" />
+            <Stack.Screen name="account/consultations/index" />
+            <Stack.Screen name="account/consultations/new" />
+            <Stack.Screen name="account/consultations/[id]" />
             <Stack.Screen name="account/language" />
             <Stack.Screen name="account/messages" />
             <Stack.Screen name="account/notifications" />

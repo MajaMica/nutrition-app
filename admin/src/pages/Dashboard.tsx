@@ -88,6 +88,12 @@ export default function Dashboard() {
             Poruke
           </Link>
           <Link
+            to="/consultations"
+            className="flex-1 sm:flex-none text-center border border-border px-4 py-2 rounded-lg text-text-secondary hover:text-white text-sm whitespace-nowrap"
+          >
+            Konsultacije
+          </Link>
+          <Link
             to="/recipes/new"
             className="flex-1 sm:flex-none text-center bg-primary text-background font-bold px-4 md:px-6 py-2 rounded-lg hover:opacity-90 text-sm whitespace-nowrap"
           >

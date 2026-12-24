@@ -13,6 +13,8 @@ import adminUsersRouter from './routes/admin-users';
 import adminFeaturesRouter from './routes/admin-features';
 import supportRouter from './routes/support';
 import adminSupportRouter from './routes/admin-support';
+import consultationsRouter from './routes/consultations';
+import adminConsultationsRouter from './routes/admin-consultations';
 
 
 const app = express();
@@ -29,6 +31,13 @@ app.use('/ai', authenticate, aiChatRouter);
 app.use('/admin/users', authenticate, requireAdmin, adminUsersRouter);
 app.use('/admin/features', authenticate, requireAdmin, adminFeaturesRouter);
 app.use('/admin/support', authenticate, requireAdmin, adminSupportRouter);
+app.use('/consultations', authenticate, consultationsRouter);
+app.use(
+  '/admin/consultations',
+  authenticate,
+  requireAdmin,
+  adminConsultationsRouter
+);
 app.use(
   '/support',
   authenticate,
