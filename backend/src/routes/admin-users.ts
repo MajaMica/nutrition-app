@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth';
 import { parseMembershipUpdate, resolveEffectiveTier } from '../lib/membership';
+import { parseLimit, parseOffset } from '../lib/pagination';
 import {
   diffFeatureGrants,
   isFeatureKey,
@@ -12,9 +13,6 @@ import {
 } from '../lib/features';
 
 const router = Router();
-
-const DEFAULT_PAGE_SIZE = 50;
-const MAX_PAGE_SIZE = 100;
 
 const userSummarySelect = {
   id: true,
@@ -237,20 +235,6 @@ function snapshot(state: {
       ? state.tierExpiresAt.toISOString()
       : null,
   };
-}
-
-function parseLimit(value: unknown): number {
-  const parsed =
-    typeof value === 'string' ? Number.parseInt(value, 10) : Number.NaN;
-  if (Number.isNaN(parsed) || parsed < 1) return DEFAULT_PAGE_SIZE;
-  return Math.min(parsed, MAX_PAGE_SIZE);
-}
-
-function parseOffset(value: unknown): number {
-  const parsed =
-    typeof value === 'string' ? Number.parseInt(value, 10) : Number.NaN;
-  if (Number.isNaN(parsed) || parsed < 0) return 0;
-  return parsed;
 }
 
 export default router;

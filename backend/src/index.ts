@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import { prisma } from './lib/prisma';
 import { authenticate, requireAdmin, AuthRequest } from './middleware/auth';
+import { requireFeature } from './middleware/feature';
 import recipesRouter from './routes/recipes';
 import foodsRouter from './routes/foods';
 import profileRouter from './routes/profile';
@@ -10,6 +11,8 @@ import uploadRouter from './routes/upload';
 import aiChatRouter from './routes/ai-chat';
 import adminUsersRouter from './routes/admin-users';
 import adminFeaturesRouter from './routes/admin-features';
+import supportRouter from './routes/support';
+import adminSupportRouter from './routes/admin-support';
 
 
 const app = express();
@@ -25,6 +28,13 @@ app.use('/upload', uploadRouter);
 app.use('/ai', authenticate, aiChatRouter);
 app.use('/admin/users', authenticate, requireAdmin, adminUsersRouter);
 app.use('/admin/features', authenticate, requireAdmin, adminFeaturesRouter);
+app.use('/admin/support', authenticate, requireAdmin, adminSupportRouter);
+app.use(
+  '/support',
+  authenticate,
+  requireFeature('support_messages'),
+  supportRouter
+);
 
 app.get('/health', async (req, res) => {
   try {
