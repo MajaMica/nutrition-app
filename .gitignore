@@ -33,3 +33,5 @@ Thumbs.db
 .idea/
 # Deploy ZIP files
 *.zip
+
+docs/
